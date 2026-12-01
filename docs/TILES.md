@@ -57,24 +57,25 @@ size: small
 
 ## Options every tile takes
 
-| Key            | Default             | Description                                                                                          |
-| -------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `entity`       |                     | The entity, required on every tile but the title                                                     |
-| `name`         | its friendly name   | The name on the tile                                                                                 |
-| `icon`         | one for its domain  | A Phosphor icon as `ph:<name>`, see below, or any icon Home Assistant knows, such as `mdi:lightbulb` |
-| `color`        | the domain's accent | Any CSS color, for the icon while the tile is on                                                     |
-| `state_text`   |                     | Replaces the line under the name                                                                     |
-| `size`         | `small`             | `small` is half of a section's width, `wide` is all of it                                            |
-| `area`         | the entity's area   | The area the tile belongs to for the room filter, as its id or its name                              |
-| `never_hide`   | `false`             | Keeps the tile showing whatever room is in view, see [Room filtering](#room-filtering)               |
-| `room_filter`  | `hide`              | How the tile follows the room in view, see [Room filtering](#room-filtering)                         |
-| `tap_action`   |                     | Replaces what a tap does, in the format Home Assistant's own cards use                               |
-| `hold_action`  | `more-info`         | Replaces what a long press does                                                                      |
-| `haptic`       | `true`              | `false` turns off the short vibration the companion app gives on a tap                               |
-| `confirm`      | `false`             | On a toggle, button, cover, vacuum, lock or media player, acts only on a second tap                  |
-| `grid_options` |                     | Home Assistant's own, to give the tile a size of your own in the section grid                        |
+| Key                 | Default             | Description                                                                                          |
+| ------------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `entity`            |                     | The entity, required on every tile but the title                                                     |
+| `name`              | its friendly name   | The name on the tile                                                                                 |
+| `icon`              | one for its domain  | A Phosphor icon as `ph:<name>`, see below, or any icon Home Assistant knows, such as `mdi:lightbulb` |
+| `color`             | the domain's accent | Any CSS color, for the icon while the tile is on                                                     |
+| `state_text`        |                     | Replaces the line under the name                                                                     |
+| `size`              | `small`             | `small` is half of a section's width, `wide` is all of it                                            |
+| `area`              | the entity's area   | The area the tile belongs to for the room filter, as its id or its name                              |
+| `never_hide`        | `false`             | Keeps the tile showing whatever room is in view, see [Room filtering](#room-filtering)               |
+| `room_filter`       | `hide`              | How the tile follows the room in view, see [Room filtering](#room-filtering)                         |
+| `tap_action`        |                     | Replaces what a tap does, in the format Home Assistant's own cards use                               |
+| `hold_action`       | `more-info`         | Replaces what a long press does                                                                      |
+| `double_tap_action` |                     | What two quick taps do. With one set, a single tap waits a quarter of a second for the second        |
+| `haptic`            | `true`              | `false` turns off the short vibration the companion app gives on a tap                               |
+| `confirm`           | `false`             | On a toggle, button, cover, vacuum, lock or media player, acts only on a second tap                  |
+| `grid_options`      |                     | Home Assistant's own, to give the tile a size of your own in the section grid                        |
 
-`tap_action` and `hold_action` take `action` as one of `toggle`, `more-info`, `navigate` with `navigation_path`, `url` with `url_path`, `perform-action` with `perform_action`, `data` and `target`, or `none`. Add `confirmation: true` to ask first.
+`tap_action`, `hold_action` and `double_tap_action` take `action` as one of `toggle`, `more-info`, `navigate` with `navigation_path`, `url` with `url_path`, `perform-action` with `perform_action`, `data` and `target`, or `none`. Add `confirmation: true` to ask first. The card editor sets all three under Interactions, so a tap can open a pop-up of your own with `navigate` and its path, in place of the more info dialog.
 
 ```yaml
 type: dio-button

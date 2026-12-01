@@ -31,6 +31,7 @@ const LABELS: Record<string, string> = {
   never_hide: 'Never hide',
   tap_action: 'Tap action',
   hold_action: 'Hold action',
+  double_tap_action: 'Double tap action',
   haptic: 'Vibrate on tap',
   color: 'Color while on',
   state_text: 'State text',
@@ -300,6 +301,7 @@ export function tileForm(domains: string[] | 'any', extras: Extra[] = [], panel 
       schema: [
         { name: 'tap_action', selector: { ui_action: {} } },
         { name: 'hold_action', selector: { ui_action: {} } },
+        { name: 'double_tap_action', selector: { ui_action: {} } },
         ...(extras.includes('confirm') ? [{ name: 'confirm', selector: { boolean: {} } }] : []),
         { name: 'haptic', selector: { boolean: {} } },
       ],

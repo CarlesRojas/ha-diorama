@@ -76,8 +76,7 @@ function useFits(enabled: boolean) {
     const box = ref.current
     const top = box?.parentElement
     const icon = top?.firstElementChild
-    const settle = (next: Fit) =>
-      setFit(fit => (fit.kind === next.kind && fit.size === next.size ? fit : next))
+    const settle = (next: Fit) => setFit(fit => (fit.kind === next.kind && fit.size === next.size ? fit : next))
     const check = () => {
       if (!enabled || !box || !top || !(icon instanceof HTMLElement)) return settle(ALL)
       // The width the buttons need at their own size, whatever they are
@@ -181,6 +180,10 @@ export function Tile({
         ? undefined
         : () => runAction(env, config.tap_action, () => onTap?.()),
     onHold: () => runAction(env, config.hold_action, () => moreInfo(env.host, config.entity)),
+    onDoubleTap:
+      unavailable || !config.double_tap_action || config.double_tap_action.action === 'none'
+        ? undefined
+        : () => runAction(env, config.double_tap_action, () => onTap?.()),
   })
   // Where a feature beside the icon is being moved to, shown on the tile
   // until Home Assistant says the entity changed, so it does not flash back

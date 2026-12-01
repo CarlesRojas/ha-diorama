@@ -138,6 +138,10 @@ export default function Weather({ env, config }: Props) {
     haptics: config.haptic !== false,
     onTap: () => runAction(env, config.tap_action, open),
     onHold: () => runAction(env, config.hold_action, open),
+    onDoubleTap:
+      config.double_tap_action && config.double_tap_action.action !== 'none'
+        ? () => runAction(env, config.double_tap_action, open)
+        : undefined,
   })
 
   const night = env.hass.states['sun.sun']?.state === 'below_horizon'

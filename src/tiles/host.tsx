@@ -38,6 +38,9 @@ export type TileConfig = {
   never_hide?: boolean
   tap_action?: ActionConfig
   hold_action?: ActionConfig
+  // What two quick taps do. With one set, a single tap waits a moment for
+  // the second.
+  double_tap_action?: ActionConfig
   haptic?: boolean
   // Acts only on a second tap, so a stray one never does. Read by toggles,
   // buttons, covers, vacuums, locks and media players, on the tap on the
