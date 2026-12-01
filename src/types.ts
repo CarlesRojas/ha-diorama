@@ -25,6 +25,9 @@ export type EntityRegistryEntry = {
   entity_category?: string | null
   // The integration it comes from, like androidtv_remote.
   platform?: string
+  // The integration's own name for what it is, the same in every language,
+  // like cleaning_progress.
+  translation_key?: string | null
 }
 
 export type DeviceRegistryEntry = {
@@ -32,6 +35,8 @@ export type DeviceRegistryEntry = {
   area_id?: string | null
   name?: string | null
   name_by_user?: string | null
+  // The device it hangs off, like the robot a vacuum's dock belongs to.
+  via_device_id?: string | null
 }
 
 // Minimal subset of the hass object HA passes to cards.

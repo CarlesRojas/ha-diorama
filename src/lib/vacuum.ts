@@ -61,6 +61,32 @@ function roomSensors(hass: HomeAssistant, device: string): string[] {
   return byDevice.get(device) ?? []
 }
 
+// The name of the room the vacuum says it is in right now, as it words it,
+// from the same places as vacuumRoom. `sensor` names the entity to read it
+// from instead. Undefined when it says none.
+export function vacuumRoomName(hass: HomeAssistant, entityId: string, sensor?: string): string | undefined {
+  const word = (id: string) => {
+    const entity = hass.states[id]
+    if (!entity || ['unknown', 'unavailable', ''].includes(entity.state)) return undefined
+    return hass.formatEntityState?.(entity) ?? entity.state
+  }
+  if (sensor) return word(sensor)
+  const entity = hass.states[entityId]
+  if (!entity) return undefined
+  for (const key of ATTRIBUTES) {
+    const said = nameIn(entity.attributes[key])
+    if (said?.name) return said.name
+    if (said?.area) return hass.areas[said.area]?.name ?? said.area
+  }
+  const device = hass.entities?.[entityId]?.device_id
+  if (!device) return undefined
+  for (const id of roomSensors(hass, device)) {
+    const said = word(id)
+    if (said) return said
+  }
+  return undefined
+}
+
 // The room of `rooms` the vacuum says it is in right now, by id. Undefined
 // when it says none, or names one the plan does not have.
 export function vacuumRoom(hass: HomeAssistant, entityId: string, rooms: RoomConfig[]): string | undefined {

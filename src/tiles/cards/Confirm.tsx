@@ -17,6 +17,8 @@ type Props = {
   prompt: string
   // Sent on the second tap.
   onConfirm: () => void
+  // How much of it is lit while it is on, see useConfirm.
+  level?: number
 } & Pick<
   ComponentProps<typeof Tile>,
   'accent' | 'glow' | 'glowFrom' | 'role' | 'toggles' | 'controls' | 'unknownIsUnavailable'
@@ -26,8 +28,20 @@ type Props = {
 // useConfirm. Past the lit part it shows the tile as it is. Buttons in its
 // corner, like a vacuum's dock, still act on one press: only the tap on the
 // tile itself waits for a second.
-export function ConfirmTile({ env, config, entity, on, fading, state, prompt, onConfirm, controls, ...look }: Props) {
-  const { lit, waiting, shown, step, tap } = useConfirm(on, onConfirm)
+export function ConfirmTile({
+  env,
+  config,
+  entity,
+  on,
+  fading,
+  state,
+  prompt,
+  onConfirm,
+  controls,
+  level,
+  ...look
+}: Props) {
+  const { lit, waiting, shown, step, tap } = useConfirm(on, onConfirm, level)
   const said = waiting ? prompt : state
   return (
     <div className="dio-fill dio-confirm" data-step={step} data-fading={fading || undefined}>
@@ -35,7 +49,8 @@ export function ConfirmTile({ env, config, entity, on, fading, state, prompt, on
         env={env}
         config={config}
         entity={entity}
-        active={shown && !waiting}
+        // Under a lit part that stops short, the rest of it looks off.
+        active={shown && !waiting && (level ?? 100) >= 100}
         fading={fading}
         state={said}
         onTap={tap}

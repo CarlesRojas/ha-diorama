@@ -8,6 +8,7 @@ type Field = { name: string; required?: boolean; selector?: Record<string, unkno
 export type Extra =
   | 'invert'
   | 'battery_entity'
+  | 'round'
   | 'tap_behavior'
   | 'camera'
   | 'calendar'
@@ -34,6 +35,13 @@ const LABELS: Record<string, string> = {
   state_text: 'State text',
   invert: 'Inverted',
   battery_entity: 'Battery sensor',
+  round: 'Round in progress',
+  status_entity: 'Status sensor',
+  room_entity: 'Room sensor',
+  progress_entity: 'Progress sensor',
+  area_entity: 'Cleaned area sensor',
+  time_entity: 'Cleaning time sensor',
+  drying_entity: 'Mop drying time sensor',
   tap_behavior: 'Tap opens',
   camera_view: 'Camera view',
   aspect_ratio: 'Aspect ratio',
@@ -64,6 +72,12 @@ const HELPERS: Record<string, string> = {
   state_text: 'Replaces the line under the name',
   invert: 'For a screen that comes down to open',
   battery_entity: 'Found on the same device when empty',
+  status_entity: 'What it is doing in detail, like washing the mop. Found on the same device when empty',
+  room_entity: 'Found on the same device when empty',
+  progress_entity: 'How far through the round it is, in %. Found on the same device when empty',
+  area_entity: 'Found on the same device when empty',
+  time_entity: 'Found on the same device when empty',
+  drying_entity: 'Time left drying the mop, found on the vacuum or its dock when empty',
   aspect_ratio: 'Width to height, like 16:9',
   title: 'The area name when empty',
   feature: 'A control beside the icon. Some only fit a wide widget and make it wide',
@@ -98,6 +112,20 @@ const EXTRAS: Record<Extra, Field[]> = {
   confirm: [],
   battery_entity: [
     { name: 'battery_entity', selector: { entity: { filter: { domain: 'sensor', device_class: 'battery' } } } },
+  ],
+  // Folded away, since they are found on their own on most vacuums.
+  round: [
+    {
+      name: 'round',
+      type: 'expandable',
+      flatten: true,
+      schema: ['status_entity', 'room_entity', 'progress_entity', 'area_entity', 'time_entity', 'drying_entity'].map(
+        name => ({
+          name,
+          selector: { entity: { filter: { domain: name === 'room_entity' ? ['sensor', 'select'] : 'sensor' } } },
+        }),
+      ),
+    },
   ],
   tap_behavior: [
     {

@@ -12,6 +12,7 @@ moves that section under the new version and uses it as the release notes.
 ### Added
 
 - An item bound to a device can be set to Requires two taps, so a click on it in 3D, and a tap on its widget in the side panel, only acts on a second one within four seconds, with a small Tap again note over the item while it waits. Covers, robot vacuums, locks and media players can now take two taps on their widgets as well.
+- The robot vacuum widget says what the robot is doing in detail, like washing or drying the mop, the room it is in, and while it cleans the area and time so far, with the progress of the round filling the widget, whenever the vacuum reports them.
 
 ## [1.11.1] - 2026-11-17
 
