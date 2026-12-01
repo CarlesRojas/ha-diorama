@@ -144,7 +144,8 @@ export function roomEntities(plan: CardConfig, room: RoomConfig) {
 }
 
 function heading(room: RoomConfig): AutoCard {
-  const card: AutoCard = { type: 'custom:dio-title', never_hide: true }
+  // Tapping it flies the diorama to the room, see Title.
+  const card: AutoCard = { type: 'custom:dio-title', never_hide: true, room: room.id }
   if (room.name) card.title = room.name
   else if (room.area_id) card.area = room.area_id
   else card.title = room.id
