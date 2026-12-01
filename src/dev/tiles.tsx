@@ -46,8 +46,6 @@ for (const s of [
   state('sensor.robot_status', 'segment_cleaning', { device_class: 'enum' }),
   state('sensor.robot_room', 'Kitchen', {}),
   state('sensor.robot_progress', '45', { unit_of_measurement: '%' }),
-  state('sensor.robot_area', '12.4', { unit_of_measurement: 'm²' }),
-  state('sensor.robot_time', '18.2', { unit_of_measurement: 'min' }),
   state('select.clean_mode', 'Max Vacuum', {
     friendly_name: 'Clean Mode',
     options: ['Quiet', 'Standard', 'Max Vacuum', 'Mop', 'Vacuum and Mop'],
@@ -238,8 +236,6 @@ const sections: { title: Record<string, unknown>; cards: Record<string, unknown>
         status_entity: 'sensor.robot_status',
         room_entity: 'sensor.robot_room',
         progress_entity: 'sensor.robot_progress',
-        area_entity: 'sensor.robot_area',
-        time_entity: 'sensor.robot_time',
       },
       { type: 'dio-select', entity: 'select.clean_mode', icon: 'ph:sliders' },
       { type: 'dio-select', entity: 'select.clean_mode', tap_behavior: 'cycle', name: 'Cycle mode' },

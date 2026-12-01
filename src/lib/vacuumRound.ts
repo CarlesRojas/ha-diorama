@@ -3,8 +3,7 @@ import type { EntityState, HomeAssistant } from '#/types.ts'
 
 // What a robot vacuum says about the round it is on, beyond the vacuum's own
 // state: what it is doing in detail, the room it is in, how far through the
-// round it is, how much it has cleaned and for how long, and how long its
-// dock has left drying the mop. Home Assistant has no common word for any of
+// round it is, and how long its dock has left drying the mop. Home Assistant has no common word for any of
 // these, so each is read from an entity of the vacuum's own device, or of a
 // device that hangs off it like its dock, found by the integration's own
 // name for it (its translation key, the same in every language) or by how
@@ -14,20 +13,16 @@ export type RoundEntities = {
   status_entity?: string
   room_entity?: string
   progress_entity?: string
-  area_entity?: string
-  time_entity?: string
   drying_entity?: string
 }
 
-type Part = 'status' | 'progress' | 'area' | 'time' | 'drying'
+type Part = 'status' | 'progress' | 'drying'
 
 // How each part is told apart. `own` parts are only looked for on the
 // robot itself, since a dock has a status of its own.
 const PARTS: Record<Part, { keys: string[]; ends: RegExp; own?: boolean; percent?: boolean }> = {
   status: { keys: ['status', 'vacuum_status'], ends: /_status$/, own: true },
   progress: { keys: ['cleaning_progress'], ends: /_(cleaning_)?progress$/, percent: true },
-  area: { keys: ['cleaning_area', 'cleaned_area'], ends: /_(cleaning|cleaned)_area$/ },
-  time: { keys: ['cleaning_time'], ends: /_cleaning_(time|duration)$/ },
   drying: { keys: ['mop_drying_remaining_time', 'drying_remaining_time'], ends: /drying_(remaining_time|time_left)$/ },
 }
 // Totals and past rounds say nothing about this one.
@@ -127,16 +122,14 @@ function inMinutes(entity: EntityState | undefined) {
 const RESTING = new Set(['charging', 'charging_complete', 'idle', 'docked'])
 
 // What the second tap or the tile shows: a short word for what the robot is
-// doing, with the room, how much it has cleaned and for how long, and how
-// far through the round it is, each only when the robot says so.
+// doing, with the room and how far through the round it is, each only when
+// the robot says so.
 export type Round = {
   // What it is doing, in a few words, like Washing the mop.
   doing?: string
   room?: string
   // From 0 to 100.
   progress?: number
-  area?: string
-  time?: string
   // How long the dock has left drying the mop, as words.
   drying?: string
 }
@@ -174,19 +167,11 @@ export function vacuumRound(hass: HomeAssistant, entityId: string, named: RoundE
   const atDock = !!word && /wash|empty|dock|charg|drying/.test(word) && !/going_to|back_to/.test(word)
   if (vacuum.state !== 'docked' && !resting && !atDock) round.room = vacuumRoomName(hass, entityId, named.room_entity)
 
-  // What the round has done so far. These keep the last round's figures
-  // once it is back, so they only show while it is out.
+  // How far through the round it is. It keeps the last round's figure once
+  // it is back, so it only shows while it is out.
   if (out) {
     const progress = numberOf(pick('progress'))
     if (progress !== undefined) round.progress = Math.min(100, Math.max(0, progress))
-    const area = pick('area')
-    const size = numberOf(area)
-    if (size !== undefined && size > 0) {
-      const unit = area!.attributes.unit_of_measurement
-      round.area = `${Math.round(size)}${typeof unit === 'string' ? ` ${unit}` : ''}`
-    }
-    const time = inMinutes(pick('time'))
-    if (time !== undefined && time > 0) round.time = minutesText(time)
   }
   return round
 }

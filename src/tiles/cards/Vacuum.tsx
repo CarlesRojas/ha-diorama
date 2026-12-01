@@ -49,10 +49,9 @@ function batterySensor(hass: TileEnv['hass'], entityId: string | undefined) {
 // supports, on a small tile only when they fit.
 // The tile is lit only while it cleans: returning is on its way to resting.
 // The line under the name says what it is doing in detail, like washing the
-// mop, and while it is out the room it is in, then how much it has cleaned
-// and for how long, each only when the vacuum says it, see vacuumRound. A
-// round that says how far through it is fills the tile that far while it
-// cleans. Resting, it says its battery, or how long the dock has left drying
+// mop, and while it is out the room it is in and how far through the round
+// it is, each only when the vacuum says it, see vacuumRound. That progress
+// also fills the tile that far while it cleans. Resting, it says its battery, or how long the dock has left drying
 // the mop.
 // With confirm the tap on the tile starts or pauses it only on a second
 // tap, and the buttons in the corner still act on one.
@@ -77,11 +76,11 @@ export default function Vacuum({ env, config }: Props) {
   // Out on a round, what it has done so far. Resting, its battery, or the
   // mop drying.
   const out = cleaning || paused || round.room !== undefined
-  const progress = paused && round.progress !== undefined ? `${Math.round(round.progress)}%` : undefined
+  const progress = round.progress !== undefined ? `${Math.round(round.progress)}%` : undefined
   const state = round.drying
     ? `${doing} · ${round.drying}`
     : out
-      ? [doing, round.room, progress, round.area, round.time].filter(Boolean).join(' · ')
+      ? [doing, round.room, progress].filter(Boolean).join(' · ')
       : Number.isFinite(level) && (sensor !== undefined || entity?.attributes.battery_level !== undefined)
         ? `${doing} · ${Math.round(level)}%`
         : doing
