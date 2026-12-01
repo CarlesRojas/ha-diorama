@@ -2361,6 +2361,34 @@ export const DECORATION_KINDS: DecorationKind[] = [
     ],
   ),
   kind(
+    'mini_pc',
+    'media',
+    'Mini PC',
+    'floor',
+    [width(0.197, 0.08, 0.3), depth(0.197, 0.08, 0.3), height(0.036, 0.02, 0.1), lift(0.75)],
+    { shell: '#c9ccce', foot: '#1c1d1f', led: '#f2f6ff' },
+    { shell: 'metal', foot: 'matte', led: 'ceramic' },
+    TOGGLE,
+    [
+      // A flat aluminium square with rounded corners, after the Mac mini.
+      { id: 'slab', label: 'Silver Slab' },
+      {
+        id: 'cube',
+        label: 'Small Cube',
+        // Smaller and taller, after the newest Mac mini.
+        params: { width: 0.127, depth: 0.127, height: 0.05 },
+      },
+      {
+        id: 'box',
+        label: 'Black Box',
+        // A black box with a blue power light, after an Intel NUC.
+        params: { width: 0.117, depth: 0.112, height: 0.054 },
+        colors: { shell: '#1c1d1f', foot: '#141517', led: '#3d7bff' },
+        materials: { shell: 'matte', foot: 'matte', led: 'ceramic' },
+      },
+    ],
+  ),
+  kind(
     'laptop',
     'media',
     'Laptop',

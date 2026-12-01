@@ -76,6 +76,7 @@ const KIND_ICONS: Record<string, string> = {
   wall_tablet: 'ph:device-tablet',
   monitor: 'ph:monitor',
   pc_tower: 'ph:desktop',
+  mini_pc: 'ph:desktop',
   printer_3d: 'ph:cube',
   router: 'ph:wifi-high',
   smart_plug: 'ph:plug',

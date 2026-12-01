@@ -499,377 +499,384 @@ rooms:
       - [36.85, 26.7]
       - [36.85, 28.15]
       - [34.9, 28.15]
+  - id: mini_pc
+    name: "Mini PC"
+    points:
+      - [34.9, 28.55]
+      - [37.35, 28.55]
+      - [37.35, 29.95]
+      - [34.9, 29.95]
   - id: laptop
     name: "Laptop"
     points:
-      - [34.9, 28.55]
-      - [37.05, 28.55]
-      - [37.05, 29.95]
-      - [34.9, 29.95]
+      - [42.25, 0]
+      - [44.4, 0]
+      - [44.4, 1.4]
+      - [42.25, 1.4]
   - id: wireless_charger
     name: "Wireless charger"
     points:
-      - [42.25, 0]
-      - [45.2, 0]
-      - [45.2, 1.4]
-      - [42.25, 1.4]
+      - [42.25, 1.8]
+      - [45.2, 1.8]
+      - [45.2, 3.2]
+      - [42.25, 3.2]
   - id: projector
     name: "Projector"
     points:
-      - [42.25, 1.8]
-      - [43.5, 1.8]
-      - [43.5, 3.2]
-      - [42.25, 3.2]
+      - [42.25, 3.6]
+      - [43.5, 3.6]
+      - [43.5, 5]
+      - [42.25, 5]
   - id: projector_portable
     name: "Portable projector"
     points:
-      - [42.25, 3.6]
-      - [43.35, 3.6]
-      - [43.35, 5]
-      - [42.25, 5]
+      - [42.25, 5.4]
+      - [43.35, 5.4]
+      - [43.35, 6.8]
+      - [42.25, 6.8]
   - id: projector_ust
     name: "Short throw projector"
-    points:
-      - [42.25, 5.4]
-      - [45.46, 5.4]
-      - [45.46, 6.8]
-      - [42.25, 6.8]
-  - id: projector_screen
-    name: "Projector screen"
     points:
       - [42.25, 7.2]
       - [45.46, 7.2]
       - [45.46, 8.6]
       - [42.25, 8.6]
+  - id: projector_screen
+    name: "Projector screen"
+    points:
+      - [42.25, 9]
+      - [45.46, 9]
+      - [45.46, 10.4]
+      - [42.25, 10.4]
   - id: radiator
     name: "Radiator"
     points:
-      - [42.25, 9]
-      - [46.4, 9]
-      - [46.4, 10.4]
-      - [42.25, 10.4]
+      - [42.25, 10.8]
+      - [46.4, 10.8]
+      - [46.4, 12.2]
+      - [42.25, 12.2]
   - id: ac_unit
     name: "Air conditioner"
     points:
-      - [42.25, 10.8]
-      - [45, 10.8]
-      - [45, 12.2]
-      - [42.25, 12.2]
+      - [42.25, 12.6]
+      - [45, 12.6]
+      - [45, 14]
+      - [42.25, 14]
   - id: fan_ceiling
     name: "Ceiling fan"
     points:
-      - [42.25, 12.6]
-      - [47.95, 12.6]
-      - [47.95, 14.9]
-      - [42.25, 14.9]
+      - [42.25, 14.4]
+      - [47.95, 14.4]
+      - [47.95, 16.7]
+      - [42.25, 16.7]
   - id: fan_floor
     name: "Floor fan"
     points:
-      - [42.25, 15.3]
-      - [44.5, 15.3]
-      - [44.5, 16.7]
-      - [42.25, 16.7]
+      - [42.25, 17.1]
+      - [44.5, 17.1]
+      - [44.5, 18.5]
+      - [42.25, 18.5]
   - id: fireplace
     name: "Fireplace"
     points:
-      - [42.25, 17.1]
-      - [45.45, 17.1]
-      - [45.45, 18.5]
-      - [42.25, 18.5]
+      - [42.25, 18.9]
+      - [45.45, 18.9]
+      - [45.45, 20.3]
+      - [42.25, 20.3]
   - id: air_purifier
     name: "Air purifier"
     points:
-      - [42.25, 18.9]
-      - [43.55, 18.9]
-      - [43.55, 20.3]
-      - [42.25, 20.3]
+      - [42.25, 20.7]
+      - [43.55, 20.7]
+      - [43.55, 22.1]
+      - [42.25, 22.1]
   - id: humidifier
     name: "Humidifier"
     points:
-      - [42.25, 20.7]
-      - [43.45, 20.7]
-      - [43.45, 22.1]
-      - [42.25, 22.1]
+      - [42.25, 22.5]
+      - [43.45, 22.5]
+      - [43.45, 23.9]
+      - [42.25, 23.9]
   - id: thermostat
     name: "Thermostat"
     points:
-      - [42.25, 22.5]
-      - [43.35, 22.5]
-      - [43.35, 23.9]
-      - [42.25, 23.9]
+      - [42.25, 24.3]
+      - [43.35, 24.3]
+      - [43.35, 25.7]
+      - [42.25, 25.7]
   - id: blind
     name: "Blind"
     points:
-      - [42.25, 24.3]
-      - [46.15, 24.3]
-      - [46.15, 25.7]
-      - [42.25, 25.7]
+      - [42.25, 26.1]
+      - [46.15, 26.1]
+      - [46.15, 27.5]
+      - [42.25, 27.5]
   - id: window
     name: "Window"
     points:
-      - [42.25, 26.1]
-      - [49.55, 26.1]
-      - [49.55, 27.5]
-      - [42.25, 27.5]
+      - [42.25, 27.9]
+      - [49.55, 27.9]
+      - [49.55, 29.3]
+      - [42.25, 29.3]
   - id: door
     name: "Door"
     points:
-      - [42.25, 27.9]
-      - [50.05, 27.9]
-      - [50.05, 29.3]
-      - [42.25, 29.3]
+      - [50.55, 0]
+      - [58.35, 0]
+      - [58.35, 1.4]
+      - [50.55, 1.4]
   - id: sliding_door
     name: "Sliding door"
     points:
-      - [51.05, 0]
-      - [56.75, 0]
-      - [56.75, 1.4]
-      - [51.05, 1.4]
+      - [50.55, 1.8]
+      - [56.25, 1.8]
+      - [56.25, 3.2]
+      - [50.55, 3.2]
   - id: garage_door
     name: "Garage door"
     points:
-      - [51.05, 1.8]
-      - [57.55, 1.8]
-      - [57.55, 3.2]
-      - [51.05, 3.2]
+      - [50.55, 3.6]
+      - [57.05, 3.6]
+      - [57.05, 5]
+      - [50.55, 5]
   - id: awning
     name: "Awning"
     points:
-      - [51.05, 3.6]
-      - [65.05, 3.6]
-      - [65.05, 5]
-      - [51.05, 5]
+      - [50.55, 5.4]
+      - [64.55, 5.4]
+      - [64.55, 6.8]
+      - [50.55, 6.8]
   - id: christmas_tree
     name: "Christmas tree"
     points:
-      - [51.05, 5.4]
-      - [54.85, 5.4]
-      - [54.85, 7.6]
-      - [51.05, 7.6]
+      - [50.55, 7.2]
+      - [54.35, 7.2]
+      - [54.35, 9.4]
+      - [50.55, 9.4]
   - id: camera
     name: "Camera"
     points:
-      - [51.05, 8]
-      - [52.15, 8]
-      - [52.15, 9.4]
-      - [51.05, 9.4]
+      - [50.55, 9.8]
+      - [51.65, 9.8]
+      - [51.65, 11.2]
+      - [50.55, 11.2]
   - id: doorbell
     name: "Doorbell"
     points:
-      - [51.05, 9.8]
-      - [52.1, 9.8]
-      - [52.1, 11.2]
-      - [51.05, 11.2]
+      - [50.55, 11.6]
+      - [51.6, 11.6]
+      - [51.6, 13]
+      - [50.55, 13]
   - id: motion_sensor
     name: "Motion sensor"
     points:
-      - [51.05, 11.6]
-      - [52.1, 11.6]
-      - [52.1, 13]
-      - [51.05, 13]
+      - [50.55, 13.4]
+      - [51.6, 13.4]
+      - [51.6, 14.8]
+      - [50.55, 14.8]
   - id: smoke_detector
     name: "Smoke detector"
     points:
-      - [51.05, 13.4]
-      - [52.2, 13.4]
-      - [52.2, 14.8]
-      - [51.05, 14.8]
+      - [50.55, 15.2]
+      - [51.7, 15.2]
+      - [51.7, 16.6]
+      - [50.55, 16.6]
   - id: leak_sensor
     name: "Leak sensor"
     points:
-      - [51.05, 15.2]
-      - [52.1, 15.2]
-      - [52.1, 16.6]
-      - [51.05, 16.6]
+      - [50.55, 17]
+      - [51.6, 17]
+      - [51.6, 18.4]
+      - [50.55, 18.4]
   - id: alarm_panel
     name: "Alarm panel"
     points:
-      - [51.05, 17]
-      - [52.2, 17]
-      - [52.2, 18.4]
-      - [51.05, 18.4]
+      - [50.55, 18.8]
+      - [51.7, 18.8]
+      - [51.7, 20.2]
+      - [50.55, 20.2]
   - id: smart_lock
     name: "Smart lock"
     points:
-      - [51.05, 18.8]
-      - [52.15, 18.8]
-      - [52.15, 20.2]
-      - [51.05, 20.2]
+      - [50.55, 20.6]
+      - [51.65, 20.6]
+      - [51.65, 22]
+      - [50.55, 22]
   - id: air_quality
     name: "Air quality sensor"
     points:
-      - [51.05, 20.6]
-      - [52.15, 20.6]
-      - [52.15, 22]
-      - [51.05, 22]
+      - [50.55, 22.4]
+      - [51.65, 22.4]
+      - [51.65, 23.8]
+      - [50.55, 23.8]
   - id: vacuum_robot
     name: "Robot vacuum"
     points:
-      - [51.05, 22.4]
-      - [52.4, 22.4]
-      - [52.4, 23.8]
-      - [51.05, 23.8]
+      - [50.55, 24.2]
+      - [51.9, 24.2]
+      - [51.9, 25.6]
+      - [50.55, 25.6]
   - id: pet_feeder
     name: "Pet feeder"
     points:
-      - [51.05, 24.2]
-      - [52.95, 24.2]
-      - [52.95, 25.6]
-      - [51.05, 25.6]
+      - [50.55, 26]
+      - [52.45, 26]
+      - [52.45, 27.4]
+      - [50.55, 27.4]
   - id: litter_box
     name: "Litter box"
     points:
-      - [51.05, 26]
-      - [53.5, 26]
-      - [53.5, 27.7]
-      - [51.05, 27.7]
+      - [50.55, 27.8]
+      - [53, 27.8]
+      - [53, 29.5]
+      - [50.55, 29.5]
   - id: water_heater
     name: "Water heater"
     points:
-      - [51.05, 28.1]
-      - [53.45, 28.1]
-      - [53.45, 29.5]
-      - [51.05, 29.5]
+      - [65.55, 0]
+      - [67.95, 0]
+      - [67.95, 1.4]
+      - [65.55, 1.4]
   - id: printer_3d
     name: "3D printer"
     points:
-      - [66.05, 0]
-      - [67.45, 0]
-      - [67.45, 1.4]
-      - [66.05, 1.4]
+      - [65.55, 1.8]
+      - [66.95, 1.8]
+      - [66.95, 3.2]
+      - [65.55, 3.2]
   - id: router
     name: "Router"
     points:
-      - [66.05, 1.8]
-      - [67.9, 1.8]
-      - [67.9, 3.2]
-      - [66.05, 3.2]
+      - [65.55, 3.6]
+      - [67.4, 3.6]
+      - [67.4, 5]
+      - [65.55, 5]
   - id: smart_plug
     name: "Smart plug"
     points:
-      - [66.05, 3.6]
-      - [68.35, 3.6]
-      - [68.35, 5]
-      - [66.05, 5]
+      - [65.55, 5.4]
+      - [67.85, 5.4]
+      - [67.85, 6.8]
+      - [65.55, 6.8]
   - id: hot_tub
     name: "Hot tub"
     points:
-      - [66.05, 5.4]
-      - [71.35, 5.4]
-      - [71.35, 8.4]
-      - [66.05, 8.4]
+      - [65.55, 7.2]
+      - [70.85, 7.2]
+      - [70.85, 10.2]
+      - [65.55, 10.2]
   - id: louvred_pergola
     name: "Louvred pergola"
     points:
-      - [66.05, 8.8]
-      - [74.55, 8.8]
-      - [74.55, 12.8]
-      - [66.05, 12.8]
+      - [65.55, 10.6]
+      - [74.05, 10.6]
+      - [74.05, 14.6]
+      - [65.55, 14.6]
   - id: sauna
     name: "Sauna"
     points:
-      - [66.05, 13.2]
-      - [71.75, 13.2]
-      - [71.75, 16.4]
-      - [66.05, 16.4]
+      - [65.55, 15]
+      - [71.25, 15]
+      - [71.25, 18.2]
+      - [65.55, 18.2]
   - id: pool
     name: "Pool"
     points:
-      - [66.05, 16.8]
-      - [75.15, 16.8]
-      - [75.15, 20.3]
-      - [66.05, 20.3]
+      - [65.55, 18.6]
+      - [74.65, 18.6]
+      - [74.65, 22.1]
+      - [65.55, 22.1]
   - id: sprinkler
     name: "Sprinkler"
     points:
-      - [66.05, 20.7]
-      - [75.05, 20.7]
-      - [75.05, 24.7]
-      - [66.05, 24.7]
+      - [65.55, 22.5]
+      - [74.55, 22.5]
+      - [74.55, 26.5]
+      - [65.55, 26.5]
   - id: driveway_gate
     name: "Driveway gate"
     points:
-      - [66.05, 25.1]
-      - [75.15, 25.1]
-      - [75.15, 26.5]
-      - [66.05, 26.5]
+      - [65.55, 26.9]
+      - [74.65, 26.9]
+      - [74.65, 28.3]
+      - [65.55, 28.3]
   - id: crib
     name: "Crib"
     points:
-      - [66.05, 26.9]
-      - [71.8, 26.9]
-      - [71.8, 28.55]
-      - [66.05, 28.55]
+      - [75.65, 0]
+      - [81.4, 0]
+      - [81.4, 1.65]
+      - [75.65, 1.65]
   - id: bassinet
     name: "Bassinet"
     points:
-      - [76.15, 0]
-      - [80.7, 0]
-      - [80.7, 1.5]
-      - [76.15, 1.5]
+      - [75.65, 2.05]
+      - [80.2, 2.05]
+      - [80.2, 3.55]
+      - [75.65, 3.55]
   - id: loft_bed
     name: "Loft bed"
     points:
-      - [76.15, 1.9]
-      - [81.75, 1.9]
-      - [81.75, 3.85]
-      - [76.15, 3.85]
+      - [75.65, 3.95]
+      - [81.25, 3.95]
+      - [81.25, 5.9]
+      - [75.65, 5.9]
   - id: kids_sofa
     name: "Kids sofa"
     points:
-      - [76.15, 4.25]
-      - [81.25, 4.25]
-      - [81.25, 5.95]
-      - [76.15, 5.95]
+      - [75.65, 6.3]
+      - [80.75, 6.3]
+      - [80.75, 8]
+      - [75.65, 8]
   - id: rocking_chair
     name: "Rocking chair"
     points:
-      - [76.15, 6.35]
-      - [80.4, 6.35]
-      - [80.4, 8.25]
-      - [76.15, 8.25]
+      - [75.65, 8.4]
+      - [79.9, 8.4]
+      - [79.9, 10.3]
+      - [75.65, 10.3]
   - id: sound_machine
     name: "Sound machine"
     points:
-      - [76.15, 8.65]
-      - [78.5, 8.65]
-      - [78.5, 10.05]
-      - [76.15, 10.05]
+      - [75.65, 10.7]
+      - [78, 10.7]
+      - [78, 12.1]
+      - [75.65, 12.1]
   - id: light_string
     name: "String lights"
     points:
-      - [76.15, 10.45]
-      - [87.15, 10.45]
-      - [87.15, 11.85]
-      - [76.15, 11.85]
+      - [75.65, 12.5]
+      - [86.65, 12.5]
+      - [86.65, 13.9]
+      - [75.65, 13.9]
   - id: light_fan
     name: "Ceiling fan light"
     points:
-      - [76.15, 12.25]
-      - [81.65, 12.25]
-      - [81.65, 14.55]
-      - [76.15, 14.55]
+      - [75.65, 14.3]
+      - [81.15, 14.3]
+      - [81.15, 16.6]
+      - [75.65, 16.6]
   - id: bath_fan
     name: "Bathroom fan"
     points:
-      - [76.15, 14.95]
-      - [79, 14.95]
-      - [79, 16.35]
-      - [76.15, 16.35]
+      - [75.65, 17]
+      - [78.5, 17]
+      - [78.5, 18.4]
+      - [75.65, 18.4]
   - id: chest_freezer
     name: "Chest freezer"
     points:
-      - [76.15, 16.75]
-      - [79.1, 16.75]
-      - [79.1, 18.4]
-      - [76.15, 18.4]
+      - [75.65, 18.8]
+      - [78.6, 18.8]
+      - [78.6, 20.45]
+      - [75.65, 20.45]
   - id: dog_kennel
     name: "Dog kennel"
     points:
-      - [76.15, 18.8]
-      - [80.35, 18.8]
-      - [80.35, 20.7]
-      - [76.15, 20.7]
+      - [75.65, 20.85]
+      - [79.85, 20.85]
+      - [79.85, 22.75]
+      - [75.65, 22.75]
 decorations:
   - id: light_ceiling_focus
     kind: light_ceiling
@@ -1742,577 +1749,592 @@ decorations:
     room: pc_tower
     position: [36.25, 27.43]
     variant: lattice
+  - id: mini_pc_slab
+    kind: mini_pc
+    room: mini_pc
+    position: [35.5, 29.25]
+    variant: slab
+  - id: mini_pc_cube
+    kind: mini_pc
+    room: mini_pc
+    position: [36.18, 29.25]
+    variant: cube
+  - id: mini_pc_box
+    kind: mini_pc
+    room: mini_pc
+    position: [36.8, 29.25]
+    variant: box
   - id: laptop_slim
     kind: laptop
     room: laptop
-    position: [35.55, 29.25]
+    position: [42.9, 0.7]
     variant: slim
   - id: laptop_gaming
     kind: laptop
     room: laptop
-    position: [36.37, 29.25]
+    position: [43.72, 0.7]
     variant: gaming
   - id: wireless_charger_phone
     kind: wireless_charger
     room: wireless_charger
-    position: [42.8, 0.7]
+    position: [42.8, 2.5]
     variant: phone
   - id: wireless_charger_watch
     kind: wireless_charger
     room: wireless_charger
-    position: [43.38, 0.7]
+    position: [43.38, 2.5]
     variant: watch
   - id: wireless_charger_earbuds
     kind: wireless_charger
     room: wireless_charger
-    position: [43.95, 0.7]
+    position: [43.95, 2.5]
     variant: earbuds
   - id: wireless_charger_tablet
     kind: wireless_charger
     room: wireless_charger
-    position: [44.6, 0.7]
+    position: [44.6, 2.5]
     variant: tablet
   - id: projector
     kind: projector
     room: projector
-    position: [42.88, 2.5]
+    position: [42.88, 4.3]
   - id: projector_portable
     kind: projector_portable
     room: projector_portable
-    position: [42.8, 4.3]
+    position: [42.8, 6.1]
   - id: projector_ust_box
     kind: projector_ust
     room: projector_ust
-    position: [43.86, 6.1]
+    position: [43.86, 7.9]
     variant: box
   - id: projector_screen
     kind: projector_screen
     room: projector_screen
-    position: [43.86, 7.9]
+    position: [43.86, 9.7]
   - id: radiator_panel
     kind: radiator
     room: radiator
-    position: [43.2, 9]
+    position: [43.2, 10.8]
     rotation: 180
     variant: panel
   - id: radiator_column
     kind: radiator
     room: radiator
-    position: [44.55, 9]
+    position: [44.55, 10.8]
     rotation: 180
     variant: column
   - id: radiator_tube
     kind: radiator
     room: radiator
-    position: [45.68, 9]
+    position: [45.68, 10.8]
     rotation: 180
     variant: tube
   - id: ac_unit_split
     kind: ac_unit
     room: ac_unit
-    position: [43.2, 10.8]
+    position: [43.2, 12.6]
     rotation: 180
     variant: split
   - id: ac_unit_duct
     kind: ac_unit
     room: ac_unit
-    position: [44.33, 10.8]
+    position: [44.33, 12.6]
     rotation: 180
     variant: duct
   - id: fan_ceiling_classic
     kind: fan_ceiling
     room: fan_ceiling
-    position: [43.4, 13.75]
+    position: [43.4, 15.55]
     variant: classic
   - id: fan_ceiling_haiku
     kind: fan_ceiling
     room: fan_ceiling
-    position: [45.1, 13.75]
+    position: [45.1, 15.55]
     variant: haiku
   - id: fan_ceiling_loft
     kind: fan_ceiling
     room: fan_ceiling
-    position: [46.8, 13.75]
+    position: [46.8, 15.55]
     variant: loft
   - id: fan_floor_pedestal
     kind: fan_floor
     room: fan_floor
-    position: [42.95, 16]
+    position: [42.95, 17.8]
     variant: pedestal
   - id: fan_floor_disc
     kind: fan_floor
     room: fan_floor
-    position: [43.83, 16]
+    position: [43.83, 17.8]
     variant: disc
   - id: fireplace_linear
     kind: fireplace
     room: fireplace
-    position: [43.35, 17.8]
+    position: [43.35, 19.6]
     variant: linear
   - id: fireplace_stove
     kind: fireplace
     room: fireplace
-    position: [44.7, 17.8]
+    position: [44.7, 19.6]
     variant: stove
   - id: air_purifier
     kind: air_purifier
     room: air_purifier
-    position: [42.9, 19.6]
+    position: [42.9, 21.4]
   - id: humidifier
     kind: humidifier
     room: humidifier
-    position: [42.85, 21.4]
+    position: [42.85, 23.2]
   - id: thermostat
     kind: thermostat
     room: thermostat
-    position: [42.8, 22.5]
+    position: [42.8, 24.3]
     rotation: 180
   - id: blind_venetian
     kind: blind
     room: blind
-    position: [43.35, 24.3]
+    position: [43.35, 26.1]
     rotation: 180
     variant: venetian
   - id: blind_shutter
     kind: blind
     room: blind
-    position: [45.05, 24.3]
+    position: [45.05, 26.1]
     rotation: 180
     variant: shutter
   - id: window_casement
     kind: window
     room: window
-    position: [43.35, 26.1]
+    position: [43.35, 27.9]
     rotation: 180
     variant: casement
   - id: window_sash
     kind: window
     room: window
-    position: [45.05, 26.1]
+    position: [45.05, 27.9]
     rotation: 180
     variant: sash
   - id: window_slider
     kind: window
     room: window
-    position: [46.75, 26.1]
+    position: [46.75, 27.9]
     rotation: 180
     variant: slider
   - id: window_steel
     kind: window
     room: window
-    position: [48.45, 26.1]
+    position: [48.45, 27.9]
     rotation: 180
     variant: steel
   - id: door_flush
     kind: door
     room: door
-    position: [43.18, 27.9]
+    position: [51.47, 0]
     rotation: 180
     variant: flush
   - id: door_panel
     kind: door
     room: door
-    position: [44.53, 27.9]
+    position: [52.83, 0]
     rotation: 180
     variant: panel
   - id: door_glazed
     kind: door
     room: door
-    position: [45.88, 27.9]
+    position: [54.18, 0]
     rotation: 180
     variant: glazed
   - id: door_terrace
     kind: door
     room: door
-    position: [47.5, 27.9]
+    position: [55.8, 0]
     rotation: 180
     variant: terrace
   - id: door_frame
     kind: door
     room: door
-    position: [49.13, 27.9]
+    position: [57.43, 0]
     rotation: 180
     variant: frame
   - id: sliding_door_panel
     kind: sliding_door
     room: sliding_door
-    position: [52.45, 0]
+    position: [51.95, 1.8]
     rotation: 180
     variant: panel
   - id: sliding_door_glass
     kind: sliding_door
     room: sliding_door
-    position: [55.05, 0]
+    position: [54.55, 1.8]
     rotation: 180
     variant: glass
   - id: garage_door_sectional
     kind: garage_door
     room: garage_door
-    position: [52.8, 1.8]
+    position: [52.3, 3.6]
     rotation: 180
     variant: sectional
   - id: garage_door_roller
     kind: garage_door
     room: garage_door
-    position: [55.8, 1.8]
+    position: [55.3, 3.6]
     rotation: 180
     variant: roller
   - id: awning_folding
     kind: awning
     room: awning
-    position: [52.55, 3.6]
+    position: [52.05, 5.4]
     rotation: 180
     variant: folding
   - id: awning_open
     kind: awning
     room: awning
-    position: [55.55, 3.6]
+    position: [55.05, 5.4]
     rotation: 180
     variant: open
   - id: awning_semi
     kind: awning
     room: awning
-    position: [59.3, 3.6]
+    position: [58.8, 5.4]
     rotation: 180
     variant: semi
   - id: awning_pergola
     kind: awning
     room: awning
-    position: [63.05, 3.6]
+    position: [62.55, 5.4]
     rotation: 180
     variant: pergola
   - id: christmas_tree_fir
     kind: christmas_tree
     room: christmas_tree
-    position: [52.1, 6.5]
+    position: [51.6, 8.3]
     variant: fir
   - id: christmas_tree_bare
     kind: christmas_tree
     room: christmas_tree
-    position: [53.75, 6.5]
+    position: [53.25, 8.3]
     variant: bare
   - id: camera
     kind: camera
     room: camera
-    position: [51.6, 8]
+    position: [51.1, 9.8]
     rotation: 180
   - id: doorbell
     kind: doorbell
     room: doorbell
-    position: [51.58, 9.8]
+    position: [51.08, 11.6]
     rotation: 180
   - id: motion_sensor
     kind: motion_sensor
     room: motion_sensor
-    position: [51.58, 11.6]
+    position: [51.08, 13.4]
     rotation: 180
   - id: smoke_detector
     kind: smoke_detector
     room: smoke_detector
-    position: [51.63, 14.1]
+    position: [51.13, 15.9]
   - id: leak_sensor
     kind: leak_sensor
     room: leak_sensor
-    position: [51.58, 15.9]
+    position: [51.08, 17.7]
   - id: alarm_panel
     kind: alarm_panel
     room: alarm_panel
-    position: [51.63, 17]
+    position: [51.13, 18.8]
     rotation: 180
   - id: smart_lock
     kind: smart_lock
     room: smart_lock
-    position: [51.6, 18.8]
+    position: [51.1, 20.6]
     rotation: 180
   - id: air_quality
     kind: air_quality
     room: air_quality
-    position: [51.6, 21.3]
+    position: [51.1, 23.1]
   - id: vacuum_robot
     kind: vacuum_robot
     room: vacuum_robot
-    position: [51.72, 23.1]
+    position: [51.22, 24.9]
   - id: pet_feeder_food
     kind: pet_feeder
     room: pet_feeder
-    position: [51.65, 24.9]
+    position: [51.15, 26.7]
     variant: food
   - id: pet_feeder_fountain
     kind: pet_feeder
     room: pet_feeder
-    position: [52.35, 24.9]
+    position: [51.85, 26.7]
     variant: fountain
   - id: litter_box_globe
     kind: litter_box
     room: litter_box
-    position: [51.83, 26.85]
+    position: [51.33, 28.65]
     variant: globe
   - id: litter_box_moon
     kind: litter_box
     room: litter_box
-    position: [52.8, 26.85]
+    position: [52.3, 28.65]
     variant: moon
   - id: water_heater_combi
     kind: water_heater
     room: water_heater
-    position: [51.75, 28.1]
+    position: [66.25, 0]
     rotation: 180
     variant: combi
   - id: water_heater_tank
     kind: water_heater
     room: water_heater
-    position: [52.7, 28.1]
+    position: [67.2, 0]
     rotation: 180
     variant: tank
   - id: printer_3d
     kind: printer_3d
     room: printer_3d
-    position: [66.75, 0.7]
+    position: [66.25, 2.5]
   - id: router_antenna
     kind: router
     room: router
-    position: [66.68, 2.5]
+    position: [66.18, 4.3]
     variant: antenna
   - id: router_mesh
     kind: router
     room: router
-    position: [67.35, 2.5]
+    position: [66.85, 4.3]
     variant: mesh
   - id: smart_plug_round
     kind: smart_plug
     room: smart_plug
-    position: [66.6, 3.6]
+    position: [66.1, 5.4]
     rotation: 180
     variant: round
   - id: smart_plug_block
     kind: smart_plug
     room: smart_plug
-    position: [67.2, 3.6]
+    position: [66.7, 5.4]
     rotation: 180
     variant: block
   - id: smart_plug_meter
     kind: smart_plug
     room: smart_plug
-    position: [67.8, 3.6]
+    position: [67.3, 5.4]
     rotation: 180
     variant: meter
   - id: hot_tub_spa
     kind: hot_tub
     room: hot_tub
-    position: [67.55, 6.9]
+    position: [67.05, 8.7]
     variant: spa
   - id: hot_tub_barrel
     kind: hot_tub
     room: hot_tub
-    position: [69.95, 6.9]
+    position: [69.45, 8.7]
     variant: barrel
   - id: louvred_pergola_alu
     kind: louvred_pergola
     room: louvred_pergola
-    position: [68.3, 10.8]
+    position: [67.8, 12.6]
     variant: alu
   - id: louvred_pergola_timber
     kind: louvred_pergola
     room: louvred_pergola
-    position: [72.3, 10.8]
+    position: [71.8, 12.6]
     variant: timber
   - id: sauna_barrel
     kind: sauna
     room: sauna
-    position: [67.55, 14.8]
+    position: [67.05, 16.6]
     variant: barrel
   - id: sauna_cabin
     kind: sauna
     room: sauna
-    position: [70.15, 14.8]
+    position: [69.65, 16.6]
     variant: cabin
   - id: pool_deck
     kind: pool
     room: pool
-    position: [68.55, 18.55]
+    position: [68.05, 20.35]
     variant: deck
   - id: pool_frame
     kind: pool
     room: pool
-    position: [72.85, 18.55]
+    position: [72.35, 20.35]
     variant: frame
   - id: sprinkler_rotor
     kind: sprinkler
     room: sprinkler
-    position: [68.05, 22.7]
+    position: [67.55, 24.5]
     variant: rotor
   - id: sprinkler_oscillating
     kind: sprinkler
     room: sprinkler
-    position: [71.3, 22.7]
+    position: [70.8, 24.5]
     variant: oscillating
   - id: sprinkler_drip
     kind: sprinkler
     room: sprinkler
-    position: [73.8, 22.7]
+    position: [73.3, 24.5]
     variant: drip
   - id: driveway_gate_swing
     kind: driveway_gate
     room: driveway_gate
-    position: [68.35, 25.8]
+    position: [67.85, 27.6]
     variant: swing
   - id: driveway_gate_sliding
     kind: driveway_gate
     room: driveway_gate
-    position: [72.65, 25.8]
+    position: [72.15, 27.6]
     variant: sliding
   - id: crib_slatted
     kind: crib
     room: crib
-    position: [67.18, 27.73]
+    position: [76.77, 0.83]
     variant: slatted
   - id: crib_panel
     kind: crib
     room: crib
-    position: [68.93, 27.73]
+    position: [78.52, 0.83]
     variant: panel
   - id: crib_house
     kind: crib
     room: crib
-    position: [70.68, 27.73]
+    position: [80.27, 0.83]
     variant: house
   - id: bassinet_woven
     kind: bassinet
     room: bassinet
-    position: [77.07, 0.75]
+    position: [76.57, 2.8]
     variant: woven
   - id: bassinet_bedside
     kind: bassinet
     room: bassinet
-    position: [78.42, 0.75]
+    position: [77.92, 2.8]
     variant: bedside
   - id: bassinet_cradle
     kind: bassinet
     room: bassinet
-    position: [79.77, 0.75]
+    position: [79.27, 2.8]
     variant: cradle
   - id: loft_bed_pine
     kind: loft_bed
     room: loft_bed
-    position: [77.68, 2.88]
+    position: [77.18, 4.93]
     variant: pine
   - id: loft_bed_desk
     kind: loft_bed
     room: loft_bed
-    position: [80.22, 2.88]
+    position: [79.72, 4.93]
     variant: desk
   - id: kids_sofa_blocks
     kind: kids_sofa
     room: kids_sofa
-    position: [77.4, 5.1]
+    position: [76.9, 7.15]
     variant: blocks
   - id: kids_sofa_mini
     kind: kids_sofa
     room: kids_sofa
-    position: [79.1, 5.1]
+    position: [78.6, 7.15]
     variant: mini
   - id: kids_sofa_bean
     kind: kids_sofa
     room: kids_sofa
-    position: [80.4, 5.1]
+    position: [79.9, 7.15]
     variant: bean
   - id: rocking_chair_windsor
     kind: rocking_chair
     room: rocking_chair
-    position: [76.97, 7.3]
+    position: [76.47, 9.35]
     variant: windsor
   - id: rocking_chair_glider
     kind: rocking_chair
     room: rocking_chair
-    position: [78.18, 7.3]
+    position: [77.68, 9.35]
     variant: glider
   - id: rocking_chair_recliner
     kind: rocking_chair
     room: rocking_chair
-    position: [79.47, 7.3]
+    position: [78.97, 9.35]
     variant: recliner
   - id: sound_machine_nightlight
     kind: sound_machine
     room: sound_machine
-    position: [76.72, 9.35]
+    position: [76.22, 11.4]
     variant: nightlight
   - id: sound_machine_pixel
     kind: sound_machine
     room: sound_machine
-    position: [77.35, 9.35]
+    position: [76.85, 11.4]
     variant: pixel
   - id: sound_machine_cube
     kind: sound_machine
     room: sound_machine
-    position: [77.95, 9.35]
+    position: [77.45, 11.4]
     variant: cube
   - id: light_string_festoon
     kind: light_string
     room: light_string
-    position: [78.15, 11.15]
+    position: [77.65, 13.2]
     variant: festoon
   - id: light_string_fairy
     kind: light_string
     room: light_string
-    position: [81.65, 11.15]
+    position: [81.15, 13.2]
     variant: fairy
   - id: light_string_globes
     kind: light_string
     room: light_string
-    position: [85.15, 11.15]
+    position: [84.65, 13.2]
     variant: globes
   - id: light_fan_bowl
     kind: light_fan
     room: light_fan
-    position: [77.3, 13.4]
+    position: [76.8, 15.45]
     variant: bowl
   - id: light_fan_disc
     kind: light_fan
     room: light_fan
-    position: [79, 13.4]
+    position: [78.5, 15.45]
     variant: disc
   - id: light_fan_globe
     kind: light_fan
     room: light_fan
-    position: [80.6, 13.4]
+    position: [80.1, 15.45]
     variant: globe
   - id: bath_fan_grille
     kind: bath_fan
     room: bath_fan
-    position: [76.8, 15.65]
+    position: [76.3, 17.7]
     variant: grille
   - id: bath_fan_light
     kind: bath_fan
     room: bath_fan
-    position: [77.6, 15.65]
+    position: [77.1, 17.7]
     variant: light
   - id: bath_fan_round
     kind: bath_fan
     room: bath_fan
-    position: [78.37, 15.65]
+    position: [77.87, 17.7]
     variant: round
   - id: chest_freezer_white
     kind: chest_freezer
     room: chest_freezer
-    position: [77.1, 17.58]
+    position: [76.6, 19.63]
     variant: white
   - id: chest_freezer_compact
     kind: chest_freezer
     room: chest_freezer
-    position: [78.33, 17.58]
+    position: [77.83, 19.63]
     variant: compact
   - id: dog_kennel_house
     kind: dog_kennel
     room: dog_kennel
-    position: [77, 19.75]
+    position: [76.5, 21.8]
     variant: house
   - id: dog_kennel_crate
     kind: dog_kennel
     room: dog_kennel
-    position: [78.15, 19.75]
+    position: [77.65, 21.8]
     variant: crate
   - id: dog_kennel_table
     kind: dog_kennel
     room: dog_kennel
-    position: [79.4, 19.75]
+    position: [78.9, 21.8]
     variant: table

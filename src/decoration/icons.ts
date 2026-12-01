@@ -159,6 +159,7 @@ const BY_KIND: Record<string, IconDefinition> = {
   cooking_robot: faBlender,
   air_fryer: faBowlFood,
   pc_tower: faComputer,
+  mini_pc: faComputer,
   laptop: faLaptop,
   wireless_charger: faMobileScreen,
   projector_ust: faFilm,

@@ -14,6 +14,7 @@ moves that section under the new version and uses it as the release notes.
 - An item bound to a device can be set to Requires two taps, so a click on it in 3D, and a tap on its widget in the side panel, only acts on a second one within four seconds, with a small Tap again note over the item while it waits. Covers, robot vacuums, locks and media players can now take two taps on their widgets as well.
 - The robot vacuum widget says what the robot is doing in detail, like washing or drying the mop, what has gone wrong on the robot or its dock, the room it is in and how far through the round it is, with that progress filling the widget while it cleans, whenever the vacuum reports them. Set to two taps, or to it with Tap on the tile, the widget starts a full clean, or sends the robot home while it is out, instead of pausing it.
 
+- A mini PC for the desk, like a Mac mini or an Intel NUC, in three styles, whose power light comes on with its device.
 - A tap on a room's name in the side panel flies the 3D view to that room, and a second tap goes back to the whole home.
 
 ### Changed

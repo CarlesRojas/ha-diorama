@@ -39,8 +39,8 @@ type Look = {
 
 type Vec3 = [number, number, number]
 
-// The computers and the small things round them: a desktop tower, an open
-// laptop, a charging pad with whatever is on it, and a projector that sits
+// The computers and the small things round them: a desktop tower, a mini
+// PC, an open laptop, a charging pad with whatever is on it, and a projector that sits
 // against the wall and throws its picture up it.
 export default function GadgetModel({ kind, item, state }: Props) {
   const p = (id: string) => paramValue(kind, item.params, id, item.variant)
@@ -56,6 +56,8 @@ export default function GadgetModel({ kind, item, state }: Props) {
   switch (kind.id) {
     case 'pc_tower':
       return look.style === 'lattice' ? <LatticeTower {...look} /> : <GlassTower {...look} />
+    case 'mini_pc':
+      return <MiniPc {...look} />
     case 'laptop':
       return <Laptop {...look} />
     case 'wireless_charger':
@@ -416,6 +418,35 @@ function LatticeTower({ p, c, M, on }: Look) {
       </mesh>
       <Led on={on} position={[w * 0.28 + 0.014, h, -d * 0.2]} color="#f2f6ff" radius={0.0025} />
       <Halo on={on} position={[0, foot + H * 0.5, d / 2 + 0.1]} color={c('accent')} intensity={0.06} />
+    </group>
+  )
+}
+
+// A mini PC, like a Mac mini or an Intel NUC: a low box with softly rounded
+// corners on a dark round foot that lifts it a little off the desk, and a
+// small power light on its front that comes on while it runs.
+function MiniPc({ p, M, c, style, on }: Look) {
+  const w = p('width')
+  const d = p('depth')
+  const h = p('height')
+  const foot = Math.min(0.004, h * 0.12)
+  const H = h - foot
+  const corner = Math.min(w, d) * (style === 'box' ? 0.08 : 0.16)
+  return (
+    <group>
+      <mesh position={[0, foot / 2, 0]} castShadow>
+        <cylinderGeometry args={[Math.min(w, d) * 0.4, Math.min(w, d) * 0.4, foot, 32]} />
+        {M('foot')}
+      </mesh>
+      <Slab size={[w, H, d]} radius={corner} bevel={Math.min(0.004, H * 0.15)} position={[0, foot, 0]}>
+        {M('shell')}
+      </Slab>
+      <Led
+        on={on}
+        position={[style === 'box' ? 0 : w * 0.38, foot + H * (style === 'box' ? 0.7 : 0.4), d / 2]}
+        color={c('led')}
+        radius={0.0015}
+      />
     </group>
   )
 }
