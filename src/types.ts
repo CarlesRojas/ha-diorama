@@ -302,6 +302,10 @@ export type CardConfig = {
   // With true, the floor switch of a home of several floors has one more
   // button above the floors, which shows them all at once, stacked.
   all_floors?: boolean
+  // Room left between one floor and the next in that view, in meters, over
+  // the height their stairs climb, so what is on each floor is easier to see
+  // and to tap. Nothing by default.
+  floor_gap?: number
   // The side panel's own section for the whole home, under its `name`,
   // Home by default: the tiles of its `entities`, in this order. With any
   // set, it is all the panel shows with the whole home in view, unless

@@ -238,10 +238,12 @@ export function stackedView(config: CardConfig): CardConfig {
   const links = stairLinks(config)
   const rise = (from: string) =>
     Math.max(0, ...links.filter(link => link.lower.floor === from).map(link => link.rise)) || STOREY_M
-  // How high each floor stands, counted from the lowest up, then moved so
-  // the floor the card opens on stays at level.
+  // How high each floor stands, counted from the lowest up, with the room the
+  // card asks for between each one and the next, then moved so the floor the
+  // card opens on stays at level.
+  const gap = Math.max(0, config.floor_gap ?? 0)
   const heights: number[] = []
-  floors.forEach((_, i) => heights.push(i === 0 ? 0 : heights[i - 1] + rise(floors[i - 1].id)))
+  floors.forEach((_, i) => heights.push(i === 0 ? 0 : heights[i - 1] + rise(floors[i - 1].id) + gap))
   const base = heights[floors.indexOf(startFloor(floors)!)]
   const storey = new Map(floors.map((floor, i) => [floor.id, heights[i] - base]))
   return {
