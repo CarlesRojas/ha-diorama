@@ -302,7 +302,7 @@ export type CardConfig = {
   // With true, the floor switch of a home of several floors has one more
   // button above the floors, which shows them all at once, stacked.
   all_floors?: boolean
-  // The language the card's widgets and words speak, en, es or de, in place
+  // The language the card's widgets and words speak, en, de, fr, nl, it, es, pl, sv, cs or pt, in place
   // of the one of the profile. See src/tiles/i18n.ts.
   language?: string
   // Room left between one floor and the next in that view, in meters, over

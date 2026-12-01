@@ -1,5 +1,12 @@
+import { WORDS_CS } from '#/tiles/i18n/cs.ts'
 import { WORDS_DE } from '#/tiles/i18n/de.ts'
 import { WORDS_ES } from '#/tiles/i18n/es.ts'
+import { WORDS_FR } from '#/tiles/i18n/fr.ts'
+import { WORDS_IT } from '#/tiles/i18n/it.ts'
+import { WORDS_NL } from '#/tiles/i18n/nl.ts'
+import { WORDS_PL } from '#/tiles/i18n/pl.ts'
+import { WORDS_PT } from '#/tiles/i18n/pt.ts'
+import { WORDS_SV } from '#/tiles/i18n/sv.ts'
 
 // The words the widgets say, in the language of whoever is looking: the one
 // their Home Assistant profile is set to, or the one a card's `language`
@@ -10,11 +17,23 @@ import { WORDS_ES } from '#/tiles/i18n/es.ts'
 // Diorama card or widget sets it for all of them, since a dashboard in two
 // languages at once is never what anyone wants.
 
-export type Language = 'en' | 'es' | 'de'
+export type Language = 'en' | 'de' | 'fr' | 'nl' | 'it' | 'es' | 'pl' | 'sv' | 'cs' | 'pt'
 
-export const LANGUAGES: Language[] = ['en', 'es', 'de']
+// The western languages with the most Home Assistant installations, from
+// its public analytics.
+export const LANGUAGES: Language[] = ['en', 'de', 'fr', 'nl', 'it', 'es', 'pl', 'sv', 'cs', 'pt']
 
-const DICTIONARIES: Record<Exclude<Language, 'en'>, Record<string, string>> = { es: WORDS_ES, de: WORDS_DE }
+const DICTIONARIES: Record<Exclude<Language, 'en'>, Record<string, string>> = {
+  de: WORDS_DE,
+  fr: WORDS_FR,
+  nl: WORDS_NL,
+  it: WORDS_IT,
+  es: WORDS_ES,
+  pl: WORDS_PL,
+  sv: WORDS_SV,
+  cs: WORDS_CS,
+  pt: WORDS_PT,
+}
 
 // What the profile says, and what a card asked for, which wins.
 let profile: Language = 'en'

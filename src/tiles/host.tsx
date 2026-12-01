@@ -39,7 +39,7 @@ export type TileConfig = {
   never_hide?: boolean
   tap_action?: ActionConfig
   hold_action?: ActionConfig
-  // The language the widgets speak, en, es or de, in place of the one of
+  // The language the widgets speak, en, de, fr, nl, it, es, pl, sv, cs or pt, in place of the one of
   // the profile, for every widget on the page. See i18n.ts.
   language?: string
   // What two quick taps do. With one set, a single tap waits a moment for

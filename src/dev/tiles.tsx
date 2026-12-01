@@ -4,8 +4,9 @@
 //
 //   http://localhost:5173/src/dev/tiles.html
 //
-// The buttons on top set the room filter the diorama card would, and
-// light=1 shows the light dashboard.
+// The buttons on top set the room filter the diorama card would,
+// light=1 shows the light dashboard and lang=de has the profile speak that
+// language.
 import { setRoomFilter } from '#/lib/roomFilter.ts'
 import { registerTiles } from '#/tiles/index.tsx'
 import type { EntityState, HomeAssistant } from '#/types.ts'
@@ -157,7 +158,7 @@ hass = {
   entities,
   devices: {},
   themes: { darkMode: !light },
-  locale: { language: 'en' },
+  locale: { language: new URLSearchParams(location.search).get('lang') ?? 'en' },
   callService: async (domain, service, data) => {
     console.info('callService', domain, service, data)
     const id = data?.entity_id as string

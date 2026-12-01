@@ -25,6 +25,7 @@
 // `vacuum=1` has the robot vacuum say which room it cleans, with buttons
 // along the bottom to send it to a room or back to its dock. The living
 // room is named by an alias of its area, Sala, as a robot's app would.
+// `helpers=1` adds helpers, a scene and a script, see below.
 // `twice=vacuum.robot,cover.hall_blind` sets those devices to two taps, and
 // `twice` alone sets every device.
 // A click on a piece flips its entity, the way Home Assistant would. A cover
@@ -90,6 +91,8 @@ const frame = params.get('frame')
 if (frame) config.frame_rooms = frame.split(',')
 if (params.get('first') === 'device') config.first_click = 'device'
 if (params.has('all')) config.all_floors = true
+// `gap=1.5` leaves that many meters between floors in the all floors view.
+if (params.has('gap')) config.floor_gap = Number(params.get('gap'))
 if (params.has('three')) {
   // A second floor that is a copy of the first, to see three floors at once.
   const copy = <T extends { id: string }>(item: T) => ({ ...item, id: `${item.id}_2` })
@@ -110,6 +113,19 @@ if (params.has('single')) {
   config.decorations = config.decorations?.filter(item => kept.has(item.room))
   config.devices = config.devices?.filter(device => kept.has(device.room))
   delete config.floors
+}
+
+// `helpers=1` adds an oven kept on and off by hand with a helper set up in
+// YAML, which Home Assistant has a state for but no registry entry, and a
+// scene and a script, all of which an item can stand in for.
+if (params.has('helpers')) {
+  const now = new Date().toISOString()
+  for (const [entity_id, state, friendly_name] of [
+    ['input_boolean.oven', 'off', 'Oven (helper)'],
+    ['scene.dinner', 'scening', 'Dinner scene'],
+    ['script.good_night', 'off', 'Good night script'],
+  ])
+    states[entity_id] = { entity_id, state, attributes: { friendly_name }, last_changed: now, last_updated: now }
 }
 
 // A person with a phone whose area sensor says which room they are in, as
