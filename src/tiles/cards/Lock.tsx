@@ -1,4 +1,5 @@
 import { callService, formatState, type TileEnv } from '#/tiles/actions.ts'
+import { ConfirmTile } from '#/tiles/cards/Confirm.tsx'
 import { CONFIRM_FILL, CONFIRM_MS } from '#/tiles/twice.ts'
 import { supports } from '#/tiles/features/parts.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
@@ -17,13 +18,31 @@ const RED = 'var(--_accent-locked)'
 // with a green icon and a green wash from the left. Locked it stays glass,
 // with a red icon and a red wash from the left. With the open door
 // feature a tap opens the door instead, and only on a second tap, so a
-// stray one never does.
+// stray one never does. With confirm a tap locks or unlocks it only on a
+// second tap.
 export default function Lock({ env, config }: Props) {
   const entity = env.hass.states[config.entity!]
   const locked = entity?.state === 'locked' || entity?.state === 'locking'
   const unavailable = !entity || entity.state === 'unavailable' || entity.state === 'unknown'
   if (config.feature === 'open-door' && !unavailable && supports(entity, OPEN))
     return <OpenDoorTile env={env} config={config} />
+  const turn = () => callService(env.hass, locked ? 'lock.unlock' : 'lock.lock', { entity_id: config.entity })
+  if (config.confirm)
+    return (
+      <ConfirmTile
+        env={env}
+        config={config}
+        entity={entity}
+        on={!!entity && !locked}
+        toggles
+        accent={locked ? RED : GREEN}
+        glow={GREEN}
+        glowFrom="left"
+        state={formatState(env.hass, entity)}
+        prompt={locked ? 'Tap again to unlock' : 'Tap again to lock'}
+        onConfirm={turn}
+      />
+    )
   return (
     <Tile
       env={env}
@@ -36,7 +55,7 @@ export default function Lock({ env, config }: Props) {
       glowFrom="left"
       tint={locked ? RED : undefined}
       state={formatState(env.hass, entity)}
-      onTap={() => callService(env.hass, locked ? 'lock.unlock' : 'lock.lock', { entity_id: config.entity })}
+      onTap={turn}
     />
   )
 }

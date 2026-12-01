@@ -5,6 +5,7 @@ import { elevationOf } from '#/geometry/elevation.ts'
 import { DOOR_KINDS } from '#/geometry/passages.ts'
 import { vacuumRoom } from '#/lib/vacuum.ts'
 import DecorationModel from '#/scene/decor/DecorationModel.tsx'
+import TapAgain from '#/scene/decor/TapAgain.tsx'
 import type { Fade } from '#/scene/decor/fade.tsx'
 import type { DragAction } from '#/scene/decor/drag.tsx'
 import { grabs, type Grab } from '#/scene/drags.ts'
@@ -23,6 +24,8 @@ import {
   signalValues,
 } from '#/signals.ts'
 import { LIGHT_GLOW_COLOR } from '#/theme.ts'
+import { haptic } from '#/tiles/actions.ts'
+import { CONFIRM_MS } from '#/tiles/twice.ts'
 import type { CardConfig, DecorationConfig, DeviceConfig, HomeAssistant } from '#/types.ts'
 import { useThree } from '@react-three/fiber'
 import { useEffect, useState } from 'react'
@@ -107,6 +110,34 @@ function clickPress(presses: Map<string, Presses>, entityId: string) {
   p.count++
   p.until = Date.now() + GUESS_MS
   return true
+}
+
+// What the second tap on a piece set to two taps will do, as the widget
+// says it while it waits.
+function tapAgain(entityId: string, service: string, state: string | undefined) {
+  switch (service) {
+    case 'press':
+    case 'turn_on':
+      return 'Tap again to run'
+    case 'media_pause':
+      return 'Tap again to pause'
+    case 'media_play':
+      return 'Tap again to play'
+    case 'start':
+      return 'Tap again to start'
+    case 'return_to_base':
+      return 'Tap again to dock'
+    case 'lock':
+      return 'Tap again to lock'
+    case 'unlock':
+      return 'Tap again to unlock'
+  }
+  // A cover on its way somewhere stops on a toggle.
+  if (entityId.startsWith('cover.')) {
+    if (state === 'opening' || state === 'closing') return 'Tap again to stop'
+    return state === 'closed' ? 'Tap again to open' : 'Tap again to close'
+  }
+  return state === 'off' ? 'Tap again to turn on' : 'Tap again to turn off'
 }
 
 function itemState(
@@ -234,6 +265,8 @@ export default function Devices({
   const rooms = config.rooms ?? []
   const boundTo = new Map<string, DeviceConfig>()
   for (const device of devices) for (const id of device.decorations ?? []) boundTo.set(id, device)
+  // The devices a click acts on only on a second one, see confirm.
+  const twice = new Set(devices.filter(device => device.confirm).map(device => device.entity_id))
   // By id, so a plan of a few hundred pieces is not searched end to end
   // for every one of them on every state change.
   const byId = new Map(decorations.map(d => [d.id, d]))
@@ -269,13 +302,44 @@ export default function Devices({
     )
   }
 
+  // The device whose first click is waiting for the second, and the piece
+  // that click landed on, which shows the wait. What a click reads is kept
+  // apart from what is drawn, so two quick ones never both find the wait
+  // not started.
+  const [armed, setArmed] = useState<{ entity: string; item: string; prompt: string } | null>(null)
+  // By entity, with the timer that ends the wait. Only one waits at a time.
+  const [waiting] = useState(() => new Map<string, ReturnType<typeof setTimeout>>())
+  const disarm = () => {
+    if (waiting.size === 0) return
+    for (const timer of waiting.values()) clearTimeout(timer)
+    waiting.clear()
+    setArmed(null)
+  }
+  useEffect(
+    () => () => {
+      for (const timer of waiting.values()) clearTimeout(timer)
+    },
+    [waiting],
+  )
+
   // A device a click has nothing to switch on, like a camera or a
-  // thermostat, opens its dialog instead.
-  const act = (entityId: string) => {
+  // thermostat, opens its dialog instead. One set to two taps only acts on
+  // a second click within the time a widget gives, on any of its pieces,
+  // and the first shows over the piece it landed on.
+  const act = (entityId: string, item: string) => {
     if (!hass) return
     const entity = hass.states[entityId]
     const action = clickAction(entityId, entity?.state, entity?.attributes)
     if (!action) return openMoreInfo(entityId)
+    if (twice.has(entityId) && !waiting.has(entityId)) {
+      disarm()
+      haptic('selection')
+      waiting.set(entityId, setTimeout(disarm, CONFIRM_MS))
+      setArmed({ entity: entityId, item, prompt: tapAgain(entityId, action.service, entity?.state) })
+      return
+    }
+    if (waiting.size > 0) haptic('medium')
+    disarm()
     // A press plays on the piece at once.
     if (deviceSignals(hass, entityId).includes('press') && clickPress(presses, entityId)) redraw(n => n + 1)
     // A second click before the first is answered flips the guess, not the
@@ -430,13 +494,13 @@ export default function Devices({
                   // A piece set to only show its device opens its dialog
                   // instead of switching it.
                   if (item.show_only) openMoreInfo(device.entity_id)
-                  else act(device.entity_id)
+                  else act(device.entity_id, item.id)
                 }
               }
             : covers.length > 0 && !leads
               ? at => {
                   const over = covering(at)
-                  if (over && !roomFirst?.(roomOf())) act(over.entity_id)
+                  if (over && !roomFirst?.(roomOf())) act(over.entity_id, item.id)
                 }
               : between && onRoom
                 ? () => onRoom(roomOf() === between.front ? between.back : between.front, between.rooms)
@@ -458,9 +522,10 @@ export default function Devices({
                 }
               : undefined
         // A drag never flies to the room first. Where a click would, it is
-        // left to turn the camera.
+        // left to turn the camera. A device set to two taps is never dragged,
+        // since a stray drag would set it off as a stray tap would.
         const drag: DragAction | undefined =
-          draggable(device) && !item.show_only
+          draggable(device) && !item.show_only && !device?.confirm
             ? {
                 may: () => !roomFirst?.(roomOf(), true),
                 drop: level =>
@@ -522,6 +587,7 @@ export default function Devices({
           />
         )
       })}
+      {armed && <TapAgain key={`${armed.entity} ${armed.item}`} item={armed.item} prompt={armed.prompt} />}
     </>
   )
 }

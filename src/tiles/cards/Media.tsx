@@ -1,5 +1,6 @@
 import { mediaClick } from '#/signals.ts'
 import { callService, formatState, moreInfo, type TileEnv } from '#/tiles/actions.ts'
+import { ConfirmTile } from '#/tiles/cards/Confirm.tsx'
 import { FillTile } from '#/tiles/cards/Fill.tsx'
 import { Control } from '#/tiles/Control.tsx'
 import { MEDIA } from '#/tiles/features/media.tsx'
@@ -22,7 +23,8 @@ type Props = { env: TileEnv; config: TileConfig }
 // previous, play or pause, and next buttons, and a power button for one
 // that is on and can be turned off, on a small tile only when they fit. Lit while it plays. With the volume
 // feature the whole tile is its volume, filled from the left, and a tap
-// still plays or pauses it.
+// still plays or pauses it. With confirm the tap on the tile acts only on a
+// second tap, and the buttons in the corner still act on one.
 export default function Media({ env, config }: Props) {
   const entity = env.hass.states[config.entity!]
   const attributes = entity?.attributes ?? {}
@@ -45,6 +47,52 @@ export default function Media({ env, config }: Props) {
   const run = (service: string) => () => callService(env.hass, `media_player.${service}`, { entity_id: config.entity })
   const tap = mediaClick(entity?.state, features)
   const onTap = tap ? run(tap) : () => moreInfo(env.host, config.entity)
+  const controls = (loaded || on) && (
+    <>
+      {loaded && features & PREVIOUS ? (
+        <Control icon="ph:skip-back" label="Previous" onPress={run('media_previous_track')} />
+      ) : null}
+      {loaded && features & (playing ? PAUSE : PLAY) ? (
+        <Control
+          icon={playing ? 'ph:pause' : 'ph:play'}
+          label={playing ? 'Pause' : 'Play'}
+          onPress={run('media_play_pause')}
+        />
+      ) : null}
+      {loaded && features & NEXT ? (
+        <Control icon="ph:skip-forward" label="Next" onPress={run('media_next_track')} />
+      ) : null}
+      {on && features & TURN_OFF ? <Control icon="ph:power-bold" label="Turn off" onPress={run('turn_off')} /> : null}
+    </>
+  )
+  // Two taps only play, pause or switch it, over any volume it was set to
+  // show.
+  if (config.confirm && tap) {
+    const { feature: _, ...plain } = config
+    const prompt =
+      tap === 'media_pause'
+        ? 'Tap again to pause'
+        : tap === 'media_play'
+          ? 'Tap again to play'
+          : on
+            ? 'Tap again to turn off'
+            : 'Tap again to turn on'
+    return (
+      <ConfirmTile
+        env={env}
+        config={plain}
+        entity={entity}
+        // Lit while the tap would end something: playing, or switched on.
+        on={tap === 'media_pause' || (tap === 'toggle' && on)}
+        accent="var(--_accent-media)"
+        toggles
+        state={shown}
+        prompt={prompt}
+        onConfirm={onTap}
+        controls={controls}
+      />
+    )
+  }
   if (config.feature === 'volume-slider' && on && supports(entity, MEDIA.volumeSet)) {
     const { feature: _, ...plain } = config
     return (
@@ -73,28 +121,7 @@ export default function Media({ env, config }: Props) {
       toggles
       state={state}
       onTap={onTap}
-      controls={
-        (loaded || on) && (
-          <>
-            {loaded && features & PREVIOUS ? (
-              <Control icon="ph:skip-back" label="Previous" onPress={run('media_previous_track')} />
-            ) : null}
-            {loaded && features & (playing ? PAUSE : PLAY) ? (
-              <Control
-                icon={playing ? 'ph:pause' : 'ph:play'}
-                label={playing ? 'Pause' : 'Play'}
-                onPress={run('media_play_pause')}
-              />
-            ) : null}
-            {loaded && features & NEXT ? (
-              <Control icon="ph:skip-forward" label="Next" onPress={run('media_next_track')} />
-            ) : null}
-            {on && features & TURN_OFF ? (
-              <Control icon="ph:power-bold" label="Turn off" onPress={run('turn_off')} />
-            ) : null}
-          </>
-        )
-      }
+      controls={controls}
     />
   )
 }

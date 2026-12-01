@@ -176,6 +176,10 @@ export type DeviceConfig = {
   levels?: Record<string, string>
   // Decoration items that stand in for this device in 3D.
   decorations?: string[]
+  // A click or tap on any of its items acts only on a second one within a
+  // few seconds, and the tile the side panel makes for it takes two taps
+  // too, so a stray one never sets it off.
+  confirm?: boolean
 }
 
 // A decoration item placed in a room: furniture, lamps, plants and the like.

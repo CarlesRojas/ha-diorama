@@ -25,6 +25,8 @@
 // `vacuum=1` has the robot vacuum say which room it cleans, with buttons
 // along the bottom to send it to a room or back to its dock. The living
 // room is named by an alias of its area, Sala, as a robot's app would.
+// `twice=vacuum.robot,cover.hall_blind` sets those devices to two taps, and
+// `twice` alone sets every device.
 // A click on a piece flips its entity, the way Home Assistant would. A cover
 // sent to a position runs there at a tenth of its travel every half second.
 import { screenId } from '#/lib/screen.ts'
@@ -132,6 +134,14 @@ if (follow) {
     return { ...room, presence: { entity: `binary_sensor.${room.id}_presence` } }
   })
   config.screens = { [screenId()]: { name: 'Demo', follow: { who: follow } } }
+}
+
+const twice = params.get('twice')
+if (twice !== null) {
+  const only = twice ? twice.split(',') : null
+  config.devices = config.devices?.map(device =>
+    !only || only.includes(device.entity_id) ? { ...device, confirm: true } : device,
+  )
 }
 
 const vacuum = params.has('vacuum')

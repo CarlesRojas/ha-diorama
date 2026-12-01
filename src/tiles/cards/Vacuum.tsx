@@ -1,4 +1,5 @@
 import { callService, type TileEnv } from '#/tiles/actions.ts'
+import { ConfirmTile } from '#/tiles/cards/Confirm.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
 import { Control } from '#/tiles/Control.tsx'
 import { Tile } from '#/tiles/Tile.tsx'
@@ -44,6 +45,8 @@ function batterySensor(hass: TileEnv['hass'], entityId: string | undefined) {
 // pause, stop and dock buttons sit in the top right corner, only those it
 // supports, on a small tile only when they fit.
 // The tile is lit only while it cleans: returning is on its way to resting.
+// With confirm the tap on the tile starts or pauses it only on a second
+// tap, and the buttons in the corner still act on one.
 export default function Vacuum({ env, config }: Props) {
   const entity = env.hass.states[config.entity!]
   const features = Number(entity?.attributes.supported_features ?? 0)
@@ -64,6 +67,31 @@ export default function Vacuum({ env, config }: Props) {
       ? `${label} · ${Math.round(level)}%`
       : label
 
+  const controls = (
+    <>
+      {cleaning && (supports(PAUSE) || supports(STOP)) ? (
+        <Control icon="ph:pause" label="Pause" onPress={pause} />
+      ) : (
+        supports(START) && <Control icon="ph:play" label="Start" onPress={start} />
+      )}
+      {supports(STOP) && <Control icon="ph:stop" label="Stop" onPress={run('stop')} />}
+      {supports(RETURN_HOME) && <Control icon="ph:house" label="Dock" onPress={run('return_to_base')} />}
+    </>
+  )
+  if (config.confirm)
+    return (
+      <ConfirmTile
+        env={env}
+        config={config}
+        entity={entity}
+        on={cleaning}
+        toggles
+        state={state}
+        prompt={cleaning ? 'Tap again to pause' : 'Tap again to start'}
+        onConfirm={cleaning ? pause : start}
+        controls={controls}
+      />
+    )
   return (
     <Tile
       env={env}
@@ -73,17 +101,7 @@ export default function Vacuum({ env, config }: Props) {
       toggles
       state={state}
       onTap={cleaning ? pause : start}
-      controls={
-        <>
-          {cleaning && (supports(PAUSE) || supports(STOP)) ? (
-            <Control icon="ph:pause" label="Pause" onPress={pause} />
-          ) : (
-            supports(START) && <Control icon="ph:play" label="Start" onPress={start} />
-          )}
-          {supports(STOP) && <Control icon="ph:stop" label="Stop" onPress={run('stop')} />}
-          {supports(RETURN_HOME) && <Control icon="ph:house" label="Dock" onPress={run('return_to_base')} />}
-        </>
-      }
+      controls={controls}
     />
   )
 }
