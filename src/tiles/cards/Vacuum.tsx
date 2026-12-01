@@ -80,7 +80,8 @@ export default function Vacuum({ env, config }: Props) {
   const level = Number(sensor ?? entity?.attributes.battery_level)
   const label = STATES[entity?.state ?? ''] ?? entity?.state ?? ''
   const round = config.entity ? vacuumRound(env.hass, config.entity, config) : {}
-  const doing = round.doing ?? label
+  // Something gone wrong comes first, in place of what it is doing.
+  const doing = round.error ?? round.doing ?? label
   const paused = entity?.state === 'paused'
   // Out on a round, what it has done so far. Resting, its battery, or the
   // mop drying.

@@ -75,7 +75,9 @@ export function vacuumRoomName(hass: HomeAssistant, entityId: string, sensor?: s
   if (!entity) return undefined
   for (const key of ATTRIBUTES) {
     const said = nameIn(entity.attributes[key])
-    if (said?.name) return said.name
+    // A bare number is the robot's own id for the room, like Dreame's
+    // current_segment, which says nothing to a person.
+    if (said?.name && !/^\d+$/.test(said.name)) return said.name
     if (said?.area) return hass.areas[said.area]?.name ?? said.area
   }
   const device = hass.entities?.[entityId]?.device_id

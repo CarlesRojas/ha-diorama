@@ -39,6 +39,7 @@ const LABELS: Record<string, string> = {
   round: 'Round in progress',
   main_tap: 'Tap on the tile',
   status_entity: 'Status sensor',
+  error_entity: 'Error sensor',
   room_entity: 'Room sensor',
   progress_entity: 'Progress sensor',
   drying_entity: 'Mop drying time sensor',
@@ -74,6 +75,7 @@ const HELPERS: Record<string, string> = {
   battery_entity: 'Found on the same device when empty',
   main_tap: 'Sends it home with two taps, and pauses it with one, when empty',
   status_entity: 'What it is doing in detail, like washing the mop. Found on the same device when empty',
+  error_entity: 'What has gone wrong, on the robot or its dock. Found on their devices when empty',
   room_entity: 'Found on the same device when empty',
   progress_entity: 'How far through the round it is, in %. Found on the same device when empty',
   drying_entity: 'Time left drying the mop, found on the vacuum or its dock when empty',
@@ -132,7 +134,7 @@ const EXTRAS: Record<Extra, Field[]> = {
       name: 'round',
       type: 'expandable',
       flatten: true,
-      schema: ['status_entity', 'room_entity', 'progress_entity', 'drying_entity'].map(name => ({
+      schema: ['status_entity', 'error_entity', 'room_entity', 'progress_entity', 'drying_entity'].map(name => ({
         name,
         selector: { entity: { filter: { domain: name === 'room_entity' ? ['sensor', 'select'] : 'sensor' } } },
       })),

@@ -37,6 +37,9 @@ export type DeviceRegistryEntry = {
   name_by_user?: string | null
   // The device it hangs off, like the robot a vacuum's dock belongs to.
   via_device_id?: string | null
+  // The integrations' entries that made it, so a robot and a dock set up
+  // together share one.
+  config_entries?: string[]
 }
 
 // Minimal subset of the hass object HA passes to cards.

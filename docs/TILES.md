@@ -111,6 +111,7 @@ The buttons are never greyed out, since many covers do not know where they are. 
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `battery_entity`  | A sensor with the battery level, for a vacuum that does not report it. Without one, a battery sensor on the vacuum's own device is used |
 | `status_entity`   | A sensor that says what it is doing in detail, like washing the mop or emptying the bin                                                 |
+| `error_entity`    | A sensor that says what has gone wrong, on the robot or its dock                                                                        |
 | `room_entity`     | A sensor or an option list that says the room it is in                                                                                  |
 | `progress_entity` | A sensor with how far through the round it is, in %                                                                                     |
 | `drying_entity`   | A sensor with how long the dock has left drying the mop                                                                                 |
@@ -120,7 +121,22 @@ The tile shows pause or start, stop, and back to the dock, each only when the va
 
 A tap on the tile starts it, and pauses it while it cleans. With `main_tap: clean-dock` it starts a full clean instead, and sends it home while it is out on a round, cleaning or paused, as a click on the robot in the diorama does. A tile set to two taps does that unless `main_tap` says otherwise, since two taps are for starting and ending a round, so with `confirm: true` the robot's one tile is all it needs: what it is doing, a round started or ended in two taps, and pause, stop and dock as single presses in its corner. While it is out on a round, a two tap tile is lit, and the first tap cuts it back.
 
-The line under the name says what the robot is doing, in more detail than the vacuum itself when it says so: cleaning or mopping, going back to the dock, washing the mop, emptying the bin, drying the mop. While it is out it adds the room it is in and how far through the round it is, as in Cleaning · Kitchen · 45%, and while it cleans that progress also fills the tile from the left. Resting, it says its battery, or how long the dock has left drying the mop, as in Drying the mop · 1 h 17 min. Each part shows only when the vacuum has it. Home Assistant has no common names for these, so the tile looks for them on the vacuum's own device, and on a device that hangs off it like its dock, by the name its integration gives each one, as Roborock's status, current room, cleaning progress and mop drying remaining time, or by how the entity's id ends. The keys above name a sensor for any of them where it is not found, or is found wrong. The progress keeps the last round's figure once it is back, so it only shows while it is out.
+The tile works on any robot vacuum with nothing set: the tap on the tile, the buttons in its corner, each only when the vacuum supports it, its state, and its battery when it has one. Past that it says as much as the vacuum does, and leaves out whatever it does not. The line under the name says what the robot is doing, in more detail than the vacuum itself when it says so: cleaning or mopping, going back to the dock, washing the mop, emptying the bin, drying the mop. Something gone wrong on the robot or its dock comes first, in its place. While it is out it adds the room it is in and how far through the round it is, as in Cleaning · Kitchen · 45%, and while it cleans that progress also fills the tile from the left. Resting, it says its battery, or how long the dock has left drying the mop, as in Drying the mop · 1 h 17 min. The progress keeps the last round's figure once it is back, so it only shows while it is out.
+
+Home Assistant has no common names for these, so the tile looks for them on the vacuum's own device and on its dock's: a device that hangs off it, one whose name starts with the vacuum's, like Saros 10R Dock, or one set up by the same integration entry when that entry has no other robot. It knows each by the name its integration gives it, which is the same in every language, or by how the entity's id ends, and failing both by an attribute of the vacuum. The detailed states the integrations use are worded the same whoever made the robot, and one it does not know is worded as Home Assistant words it, never as a bare key. The keys above name a sensor for any of them where it is not found, or is found wrong. What each integration gives on its own, from its source:
+
+| Integration   | Detailed status          | Error              | Room | Progress            | Mop drying                     |
+| ------------- | ------------------------ | ------------------ | ---- | ------------------- | ------------------------------ |
+| Roborock      | Yes                      | Robot and dock     | Yes  | Where it reports it | Time left, from the dock       |
+| Dreame (HACS) | Yes                      | Yes                | Yes  | Yes                 | Time left, with a washing base |
+| Ecovacs       | What the station does    | No, it is a number | No   | No                  | As the station's state         |
+| Xiaomi Miio   | From the vacuum's status | While in error     | No   | No                  | No                             |
+| Tapo          | No                       | Yes                | No   | Once enabled        | No                             |
+| SwitchBot     | No                       | No                 | No   | No                  | No                             |
+| iRobot Roomba | Yes                      | While in error     | No   | No                  | No                             |
+| Matter        | Its operational state    | Yes                | No   | No                  | No                             |
+
+Tapo's progress sensor is turned off in Home Assistant at first. Ecovacs says its error as a number, so it only shows when the sensor also says it in words. Any other integration fills what it can the same way, when its names or its ids follow these.
 
 `feature`, on any tile, is the id of the control under its name, as the card editor and the card picker set it.
 
