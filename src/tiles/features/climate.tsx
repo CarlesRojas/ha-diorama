@@ -13,6 +13,7 @@ import {
 } from '#/tiles/features/parts.tsx'
 import { HVAC_MODES, HVAC_ORDER, WATER_HEATER_MODES } from '#/tiles/modes.ts'
 import type { CSSProperties } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 // The features of a thermostat, a water heater and a humidifier.
 
@@ -23,7 +24,7 @@ const rank = (mode: string) => (HVAC_ORDER.includes(mode) ? HVAC_ORDER.indexOf(m
 export function HvacModes({ env, entity }: FeatureProps) {
   const modes = listOf(entity, 'hvac_modes').sort((a, b) => rank(a) - rank(b))
   return (
-    <Group label="Mode" radio>
+    <Group label={t('Mode')} radio>
       {modes.map(mode => (
         <Control
           key={mode}
@@ -53,7 +54,7 @@ export function OperationModes({ env, entity }: FeatureProps) {
   const current = entity.attributes.operation_mode ?? entity.state
   const modes = listOf(entity, 'operation_list').sort((a, b) => operationRank(a) - operationRank(b))
   return (
-    <Group label="Mode" radio>
+    <Group label={t('Mode')} radio>
       {modes.map(mode => (
         <Control
           key={mode}
@@ -136,7 +137,7 @@ export function ModeMenu({ env, entity, menu }: FeatureProps & { menu: Menu }) {
   return (
     <MenuPill
       icon={menu.icon}
-      label={menu.label}
+      label={t(menu.label)}
       options={listOf(entity, menu.list)}
       current={typeof current === 'string' ? current : null}
       word={option => optionWord(env.hass, entity, option, menu.current)}
@@ -148,7 +149,7 @@ export function ModeMenu({ env, entity, menu }: FeatureProps & { menu: Menu }) {
 // Minus and plus around the temperature it aims for.
 export function TargetTemperature({ env, entity }: FeatureProps) {
   return (
-    <Group label="Temperature">
+    <Group label={t('Temperature')}>
       <TemperatureStepper env={env} entityId={entity.entity_id} />
     </Group>
   )
@@ -159,7 +160,7 @@ export function TargetHumidity({ env, entity }: FeatureProps) {
   const domain = domainOf(entity)
   return (
     <Stepper
-      label="Humidity"
+      label={t('Humidity')}
       value={numberOf(entity, 'humidity')}
       step={1}
       min={numberOf(entity, 'min_humidity') ?? 0}

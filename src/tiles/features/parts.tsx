@@ -14,6 +14,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
+import { language, t } from '#/tiles/i18n.ts'
 
 // The pieces the features of a tile are made of: a slider, a menu, a
 // switch, a stepper and a plain button. Every one of them keeps its presses
@@ -453,6 +454,10 @@ export function Pill({ icon, label, onPress, disabled, checked, ariaLabel, flash
   )
 }
 
+// A label inside a sentence, in lower case, except in German, where a noun
+// keeps its capital.
+const inSentence = (label: string) => (language() === 'de' ? label : label.toLowerCase())
+
 type StepperProps = {
   label: string
   value: number | null
@@ -487,7 +492,7 @@ export function Stepper({ label, value, step, min = -Infinity, max = Infinity, f
       <button
         type="button"
         className="dio-control"
-        aria-label={`Lower ${label.toLowerCase()}`}
+        aria-label={t('Lower {name}', { name: inSentence(label) })}
         {...insideTile}
         onClick={e => {
           e.stopPropagation()
@@ -502,7 +507,7 @@ export function Stepper({ label, value, step, min = -Infinity, max = Infinity, f
       <button
         type="button"
         className="dio-control"
-        aria-label={`Raise ${label.toLowerCase()}`}
+        aria-label={t('Raise {name}', { name: inSentence(label) })}
         {...insideTile}
         onClick={e => {
           e.stopPropagation()

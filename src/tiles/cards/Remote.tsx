@@ -10,6 +10,7 @@ import { Icon } from '#/tiles/Icon.tsx'
 import { Panel } from '#/tiles/Panel.tsx'
 import type { HomeAssistant } from '#/types.ts'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 export type Key =
   'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'home' | 'mute' | 'volume_up' | 'volume_down' | 'play'
@@ -218,7 +219,7 @@ export default function Remote({ env, config }: Props) {
       env={env}
       config={{ ...config, icon: config.icon ?? 'ph:television' }}
       entity={entity}
-      state={known ? formatState(hass, entity) : 'Unknown remote, set its commands'}
+      state={known ? formatState(hass, entity) : t('Unknown remote, set its commands')}
       className="dio-remote"
       onTap={null}
       controls={
@@ -228,7 +229,7 @@ export default function Remote({ env, config }: Props) {
             {turn && (
               <Control
                 icon="ph:power-bold"
-                label={off ? 'Turn on' : power.armed ? 'Press again to turn off' : 'Turn off'}
+                label={off ? t('Turn on') : power.armed ? t('Press again to turn off') : t('Turn off')}
                 className={power.className}
                 style={power.style}
                 onPress={power.press}
@@ -287,7 +288,7 @@ export function CornerKeys({ corner, disabled }: { corner: ReturnType<typeof cor
     <Control
       key={key}
       icon={LOOK[key].icon}
-      label={LOOK[key].label}
+      label={t(LOOK[key].label)}
       disabled={disabled}
       onPress={() => {
         haptic('selection')
@@ -334,7 +335,7 @@ const LOOK: Record<Key, { icon: string; label: string }> = {
   right: { icon: 'ph:caret-right', label: 'Right' },
   ok: { icon: '', label: 'OK' },
   back: { icon: 'ph:arrow-u-up-left', label: 'Back' },
-  home: { icon: 'ph:house', label: 'Home' },
+  home: { icon: 'ph:house', label: 'Home screen' },
   mute: { icon: 'ph:speaker-x', label: 'Mute' },
   volume_up: { icon: 'ph:plus', label: 'Volume up' },
   volume_down: { icon: 'ph:minus', label: 'Volume down' },
@@ -447,7 +448,8 @@ function Pad({ sendOf }: { sendOf: (key: Key) => (() => void) | null }) {
     >
       <span className="dio-pad-glow" data-glow="ok" />
       {[...ARROWS, 'ok' as const].map(key => {
-        const { label, icon } = LOOK[key]
+        const { icon } = LOOK[key]
+        const label = t(LOOK[key].label)
         return (
           <button
             key={key}
@@ -490,7 +492,7 @@ function RemoteKey({ name, send, repeats, icon: own, className }: KeyProps) {
     haptic('selection')
     send?.()
   }
-  const { label } = LOOK[name]
+  const label = t(LOOK[name].label)
   const icon = own ?? LOOK[name].icon
   return (
     <button

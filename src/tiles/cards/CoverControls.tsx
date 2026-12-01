@@ -1,4 +1,5 @@
 import { Control } from '#/tiles/Control.tsx'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = { invert: boolean; stops: boolean; onOpen: () => void; onStop: () => void; onClose: () => void }
 
@@ -12,9 +13,17 @@ type Props = { invert: boolean; stops: boolean; onOpen: () => void; onStop: () =
 export default function CoverControls({ invert, stops, onOpen, onStop, onClose }: Props) {
   return (
     <>
-      <Control icon="ph:caret-up" label={invert ? 'Close' : 'Open'} onPress={invert ? onClose : onOpen} />
-      {stops && <Control icon="ph:stop" label="Stop" onPress={onStop} />}
-      <Control icon="ph:caret-down" label={invert ? 'Open' : 'Close'} onPress={invert ? onOpen : onClose} />
+      <Control
+        icon="ph:caret-up"
+        label={invert ? t('Close the cover') : t('Open the cover')}
+        onPress={invert ? onClose : onOpen}
+      />
+      {stops && <Control icon="ph:stop" label={t('Stop')} onPress={onStop} />}
+      <Control
+        icon="ph:caret-down"
+        label={invert ? t('Open the cover') : t('Close the cover')}
+        onPress={invert ? onOpen : onClose}
+      />
     </>
   )
 }

@@ -4,6 +4,7 @@ import type { TileConfig } from '#/tiles/host.tsx'
 import { useFlash } from '#/tiles/features/parts.tsx'
 import { Tile } from '#/tiles/Tile.tsx'
 import { useEffect, useState } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 const PRESS: Record<string, string> = {
   button: 'button.press',
@@ -58,9 +59,9 @@ export default function Button({ env, config }: Props) {
   const language = env.hass.locale?.language ?? env.hass.language
   const state =
     domain === 'script' && entity?.state === 'on'
-      ? 'Running'
+      ? t('Running')
       : Number.isNaN(when)
-        ? 'Never'
+        ? t('Never')
         : relative(when, Math.max(now, when), language)
   const press = () => {
     start()
@@ -76,7 +77,7 @@ export default function Button({ env, config }: Props) {
         fading={flash === 'fading'}
         unknownIsUnavailable={false}
         state={state}
-        prompt="Tap again to run"
+        prompt={t('Tap again to run')}
         onConfirm={press}
       />
     )

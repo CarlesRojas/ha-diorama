@@ -1,4 +1,5 @@
 import fontsCss from '#/fonts.css?inline'
+import { followProfile } from '#/tiles/i18n.ts'
 import styles from '#/index.css?inline'
 import type { HomeAssistant } from '#/types.ts'
 import { StrictMode, type ReactNode } from 'react'
@@ -166,6 +167,8 @@ export abstract class ReactHost<Config> extends HTMLElement {
 
   // Takes a new hass, and says whether the tree has to be drawn again.
   protected takeHass(hass: HomeAssistant) {
+    // The widgets speak the language of the profile, see i18n.ts.
+    followProfile(hass)
     const before = this.latest
     this.latest = hass
     if (!this.watchHass) {

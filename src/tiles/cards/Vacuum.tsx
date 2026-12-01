@@ -5,6 +5,7 @@ import { FillTile } from '#/tiles/cards/Fill.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
 import { Control } from '#/tiles/Control.tsx'
 import { Tile } from '#/tiles/Tile.tsx'
+import { t } from '#/tiles/i18n.ts'
 
 export type VacuumConfig = TileConfig &
   RoundEntities & {
@@ -78,7 +79,8 @@ export default function Vacuum({ env, config }: Props) {
     (entity?.attributes.battery_level === undefined ? batterySensor(env.hass, config.entity) : undefined)
   const sensor = battery ? env.hass.states[battery]?.state : undefined
   const level = Number(sensor ?? entity?.attributes.battery_level)
-  const label = STATES[entity?.state ?? ''] ?? entity?.state ?? ''
+  const known = STATES[entity?.state ?? '']
+  const label = known ? t(known) : (entity?.state ?? '')
   const round = config.entity ? vacuumRound(env.hass, config.entity, config) : {}
   // Something gone wrong comes first, in place of what it is doing.
   const doing = round.error ?? round.doing ?? label
@@ -100,12 +102,12 @@ export default function Vacuum({ env, config }: Props) {
   const controls = (
     <>
       {cleaning && (supports(PAUSE) || supports(STOP)) ? (
-        <Control icon="ph:pause" label="Pause" onPress={pause} />
+        <Control icon="ph:pause" label={t('Pause')} onPress={pause} />
       ) : (
-        supports(START) && <Control icon="ph:play" label="Start" onPress={start} />
+        supports(START) && <Control icon="ph:play" label={t('Start')} onPress={start} />
       )}
-      {supports(STOP) && <Control icon="ph:stop" label="Stop" onPress={run('stop')} />}
-      {supports(RETURN_HOME) && <Control icon="ph:house" label="Dock" onPress={home} />}
+      {supports(STOP) && <Control icon="ph:stop" label={t('Stop')} onPress={run('stop')} />}
+      {supports(RETURN_HOME) && <Control icon="ph:house" label={t('Dock')} onPress={home} />}
     </>
   )
   // What the tap on the tile does now, and whether it ends something, which
@@ -126,11 +128,11 @@ export default function Vacuum({ env, config }: Props) {
         prompt={
           docks
             ? out
-              ? 'Tap again to go home'
-              : 'Tap again to clean'
+              ? t('Tap again to go home')
+              : t('Tap again to clean')
             : cleaning
-              ? 'Tap again to pause'
-              : 'Tap again to start'
+              ? t('Tap again to pause')
+              : t('Tap again to start')
         }
         onConfirm={tap}
         controls={controls}

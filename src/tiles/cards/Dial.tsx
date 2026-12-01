@@ -9,6 +9,7 @@ import { Panel } from '#/tiles/Panel.tsx'
 import { kelvinToRgb } from '#/signals.ts'
 import type { EntityState, HomeAssistant } from '#/types.ts'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 // The ring sweeps three quarters of a circle, open at the bottom, starting
 // from the bottom left.
@@ -94,9 +95,9 @@ function model(hass: HomeAssistant, entity: EntityState): Model | null {
       step: 1,
       color,
       fill: 'start',
-      label: 'Brightness',
-      now: members !== null ? `${members} on` : undefined,
-      format: value => (value > 0 ? `${Math.round(value)}%` : 'Off'),
+      label: t('Brightness'),
+      now: members !== null ? t('{count} on', { count: members }) : undefined,
+      format: value => (value > 0 ? `${Math.round(value)}%` : t('Off')),
       send: ([value]) =>
         callService(
           hass,
@@ -126,8 +127,8 @@ function model(hass: HomeAssistant, entity: EntityState): Model | null {
               String(entity.attributes.action ?? 'on'),
               entity.attributes.action ? 'action' : undefined,
             )
-          : 'Off',
-      now: current !== null ? `Now ${Math.round(current)}%` : undefined,
+          : t('Off'),
+      now: current !== null ? t('Now {value}', { value: `${Math.round(current)}%` }) : undefined,
       current: current ?? undefined,
       format: value => `${Math.round(value)}%`,
       send: ([value]) => callService(hass, 'humidifier.set_humidity', { ...target, humidity: value }),
@@ -157,9 +158,9 @@ function model(hass: HomeAssistant, entity: EntityState): Model | null {
     label: action
       ? optionWord(hass, entity, action, 'hvac_action')
       : mode === 'off'
-        ? 'Off'
+        ? t('Off')
         : formatState(hass, entity),
-    now: current !== null ? `Now ${formatDegrees(hass, current)}` : undefined,
+    now: current !== null ? t('Now {value}', { value: formatDegrees(hass, current) }) : undefined,
     current: current ?? undefined,
     format: value => formatDegrees(hass, value),
     show: value => <BigDegrees hass={hass} value={value} />,
@@ -450,8 +451,8 @@ export default function Dial({ env, config }: { env: TileEnv; config: TileConfig
         }
       >
         <div className="dio-dial-buttons">
-          <Control icon="ph:plus-bold" label="Raise" onPress={nudge(1)} />
-          <Control icon="ph:minus-bold" label="Lower" onPress={nudge(-1)} />
+          <Control icon="ph:plus-bold" label={t('Raise')} onPress={nudge(1)} />
+          <Control icon="ph:minus-bold" label={t('Lower')} onPress={nudge(-1)} />
         </div>
         <div className="dio-dial-face">
           <svg

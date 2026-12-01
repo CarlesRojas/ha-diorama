@@ -8,6 +8,7 @@ import { Icon } from '#/tiles/Icon.tsx'
 import { defaultIcon } from '#/tiles/icons.ts'
 import type { EntityState } from '#/types.ts'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = {
   env: TileEnv
@@ -204,7 +205,7 @@ export function Tile({
   const [corner, fit] = useFits(!beside && !!controls && !unavailable)
   const [besideBox, makesWay] = useMakesWay(beside)
   const said = (active && !unavailable && featureState(config.feature, entity!)) || state
-  const shown = unavailable ? 'Unavailable' : preview ? preview.state : (config.state_text ?? said)
+  const shown = unavailable ? t('Unavailable') : preview ? preview.state : (config.state_text ?? said)
   const name = entityName(config, entity)
   const on = active && !unavailable
   const text = (

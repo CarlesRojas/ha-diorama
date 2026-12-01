@@ -8,6 +8,7 @@ import { numberOf, supports } from '#/tiles/features/parts.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
 import { bylineOf } from '#/tiles/playing.ts'
 import { Tile } from '#/tiles/Tile.tsx'
+import { t } from '#/tiles/i18n.ts'
 
 // The media player features the buttons need, as Home Assistant numbers them.
 const PAUSE = 1
@@ -36,7 +37,7 @@ export default function Media({ env, config }: Props) {
   )
   const on = !!entity && !['off', 'standby', 'unavailable', 'unknown'].includes(entity.state)
   const muted = attributes.is_volume_muted === true
-  const loudness = (v: number) => (muted ? 'Muted' : `${v}%`)
+  const loudness = (v: number) => (muted ? t('Muted') : `${v}%`)
   const level = entity && numberOf(entity, 'volume_level')
   const shown = loaded && title.length ? title.join(' · ') : formatState(env.hass, entity)
   // The volume buttons say how loud it plays first, like the volume does.
@@ -50,19 +51,21 @@ export default function Media({ env, config }: Props) {
   const controls = (loaded || on) && (
     <>
       {loaded && features & PREVIOUS ? (
-        <Control icon="ph:skip-back" label="Previous" onPress={run('media_previous_track')} />
+        <Control icon="ph:skip-back" label={t('Previous')} onPress={run('media_previous_track')} />
       ) : null}
       {loaded && features & (playing ? PAUSE : PLAY) ? (
         <Control
           icon={playing ? 'ph:pause' : 'ph:play'}
-          label={playing ? 'Pause' : 'Play'}
+          label={playing ? t('Pause') : t('Play')}
           onPress={run('media_play_pause')}
         />
       ) : null}
       {loaded && features & NEXT ? (
-        <Control icon="ph:skip-forward" label="Next" onPress={run('media_next_track')} />
+        <Control icon="ph:skip-forward" label={t('Next')} onPress={run('media_next_track')} />
       ) : null}
-      {on && features & TURN_OFF ? <Control icon="ph:power-bold" label="Turn off" onPress={run('turn_off')} /> : null}
+      {on && features & TURN_OFF ? (
+        <Control icon="ph:power-bold" label={t('Turn off')} onPress={run('turn_off')} />
+      ) : null}
     </>
   )
   // Two taps only play, pause or switch it, over any volume it was set to
@@ -71,12 +74,12 @@ export default function Media({ env, config }: Props) {
     const { feature: _, ...plain } = config
     const prompt =
       tap === 'media_pause'
-        ? 'Tap again to pause'
+        ? t('Tap again to pause')
         : tap === 'media_play'
-          ? 'Tap again to play'
+          ? t('Tap again to play')
           : on
-            ? 'Tap again to turn off'
-            : 'Tap again to turn on'
+            ? t('Tap again to turn off')
+            : t('Tap again to turn on')
     return (
       <ConfirmTile
         env={env}

@@ -1,4 +1,5 @@
 import type { CardConfig, DecorationConfig, DeviceConfig, RoomConfig, TileChoice, TileChoices } from '#/types.ts'
+import { t } from '#/tiles/i18n.ts'
 
 // The tiles of the diorama's side panel, made from the devices placed on
 // the diorama and the entities given to each room: a heading per room,
@@ -257,7 +258,7 @@ export function autoGroups(plan: CardConfig): AutoGroup[] {
   const groups: AutoGroup[] = []
   const home = sparePower(panelWidgets(plan, null).map(widget => chosen(widget.auto, widget.choice)))
   if (home.length) {
-    const title: AutoCard = { type: 'custom:dio-title', title: plan.home?.name || 'Home', never_hide: true }
+    const title: AutoCard = { type: 'custom:dio-title', title: plan.home?.name || t('Home'), never_hide: true }
     groups.push({ room: null, cards: [title, ...home] })
   }
   for (const room of panelRooms(plan)) {

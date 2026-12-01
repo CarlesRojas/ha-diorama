@@ -5,6 +5,7 @@ import { supports } from '#/tiles/features/parts.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
 import { Tile } from '#/tiles/Tile.tsx'
 import { useEffect, useRef, useState } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = { env: TileEnv; config: TileConfig }
 
@@ -39,7 +40,7 @@ export default function Lock({ env, config }: Props) {
         glow={GREEN}
         glowFrom="left"
         state={formatState(env.hass, entity)}
-        prompt={locked ? 'Tap again to unlock' : 'Tap again to lock'}
+        prompt={locked ? t('Tap again to unlock') : t('Tap again to lock')}
         onConfirm={turn}
       />
     )
@@ -103,7 +104,7 @@ function OpenDoorTile({ env, config }: Props) {
   // is locked, so the first tap does not change the icon.
   const done = open || step === 2
   const accent = done ? GREEN : locked ? RED : undefined
-  const state = step === 1 ? 'Tap again to open' : formatState(env.hass, entity)
+  const state = step === 1 ? t('Tap again to open') : formatState(env.hass, entity)
   const tap = () => {
     if (open) return void callService(env.hass, 'lock.lock', { entity_id: entity!.entity_id })
     if (step === 2) return

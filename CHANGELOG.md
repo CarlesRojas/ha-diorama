@@ -17,6 +17,7 @@ moves that section under the new version and uses it as the release notes.
 - A mini PC for the desk, like a Mac mini or an Intel NUC, in three styles, whose power light comes on with its device.
 - A Space between floors setting spreads the floors apart in the all floors view, so what is on each one is easier to see and tap.
 - Widgets can take a double tap action of their own, next to the tap and hold actions.
+- The widgets speak Spanish and German as well as English, following the language of your Home Assistant profile, or the one set with `language`.
 - A tap on a room's name in the side panel flies the 3D view to that room, and a second tap goes back to the whole home.
 
 ### Changed

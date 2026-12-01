@@ -30,6 +30,7 @@ import type { CardConfig, DecorationConfig, DeviceConfig, HomeAssistant } from '
 import { useThree } from '@react-three/fiber'
 import { useEffect, useState } from 'react'
 import { Color, MathUtils, SRGBColorSpace, Vector3 } from 'three'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = {
   hass: HomeAssistant | null
@@ -118,26 +119,26 @@ function tapAgain(entityId: string, service: string, state: string | undefined) 
   switch (service) {
     case 'press':
     case 'turn_on':
-      return 'Tap again to run'
+      return t('Tap again to run')
     case 'media_pause':
-      return 'Tap again to pause'
+      return t('Tap again to pause')
     case 'media_play':
-      return 'Tap again to play'
+      return t('Tap again to play')
     case 'start':
-      return 'Tap again to clean'
+      return t('Tap again to clean')
     case 'return_to_base':
-      return 'Tap again to go home'
+      return t('Tap again to go home')
     case 'lock':
-      return 'Tap again to lock'
+      return t('Tap again to lock')
     case 'unlock':
-      return 'Tap again to unlock'
+      return t('Tap again to unlock')
   }
   // A cover on its way somewhere stops on a toggle.
   if (entityId.startsWith('cover.')) {
-    if (state === 'opening' || state === 'closing') return 'Tap again to stop'
-    return state === 'closed' ? 'Tap again to open' : 'Tap again to close'
+    if (state === 'opening' || state === 'closing') return t('Tap again to stop')
+    return state === 'closed' ? t('Tap again to open') : t('Tap again to close')
   }
-  return state === 'off' ? 'Tap again to turn on' : 'Tap again to turn off'
+  return state === 'off' ? t('Tap again to turn on') : t('Tap again to turn off')
 }
 
 function itemState(

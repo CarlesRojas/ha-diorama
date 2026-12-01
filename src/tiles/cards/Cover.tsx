@@ -6,6 +6,7 @@ import { SET_POSITION, SET_TILT, STOP } from '#/tiles/features/cover.tsx'
 import { supports } from '#/tiles/features/parts.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
 import { Tile } from '#/tiles/Tile.tsx'
+import { t } from '#/tiles/i18n.ts'
 
 export type CoverConfig = TileConfig & { invert?: boolean }
 
@@ -26,7 +27,8 @@ export default function Cover({ env, config }: Props) {
   const entity = env.hass.states[config.entity!]
   const target = { entity_id: config.entity }
   const position = entity?.attributes.current_position
-  const label = STATES[entity?.state ?? ''] ?? entity?.state ?? ''
+  const known = STATES[entity?.state ?? '']
+  const label = known ? t(known) : (entity?.state ?? '')
   const state =
     typeof position === 'number' && entity?.state === 'open' && position < 100 ? `${label} · ${position}%` : label
   const run = (service: string) => () => callService(env.hass, `cover.${service}`, target)
@@ -60,7 +62,7 @@ export default function Cover({ env, config }: Props) {
         toggles
         accent="var(--_accent-cover)"
         state={state}
-        prompt={moving ? 'Tap again to stop' : open ? 'Tap again to close' : 'Tap again to open'}
+        prompt={moving ? t('Tap again to stop') : open ? t('Tap again to close') : t('Tap again to open')}
         onConfirm={run('toggle')}
         controls={controls}
       />

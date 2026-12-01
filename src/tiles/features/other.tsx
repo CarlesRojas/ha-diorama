@@ -19,25 +19,79 @@ import { linePaths, useHistory } from '#/tiles/history.ts'
 import type { EntityState, HomeAssistant } from '#/types.ts'
 import { useId, useRef, useState, type CSSProperties } from 'react'
 import { popsOver } from '#/tiles/gestures.ts'
+import { t } from '#/tiles/i18n.ts'
 
 // The features of the rest: an alarm, a lock, a vacuum, a mower, a counter,
 // a timer, a select, a number, a date, an update, a button and a sensor.
 
-export type AlarmMode = { state: string; service: string; icon: string; label: string; bit: number }
+// Each mode has the label of its button, the word on the key that sets it,
+// and what the keypad asks for before a digit is in, all in English and
+// translated where they show.
+export type AlarmMode = {
+  state: string
+  service: string
+  icon: string
+  label: string
+  arm: string
+  ask: string
+  bit: number
+}
 
 // The modes of an alarm, in the order they show, each with the bit of
 // supported_features that says the alarm has it. Disarmed it always has.
 export const ALARM_MODES: AlarmMode[] = [
-  { state: 'disarmed', service: 'alarm_disarm', icon: 'ph:shield-slash', label: 'Disarm', bit: 0 },
-  { state: 'armed_home', service: 'alarm_arm_home', icon: 'ph:house', label: 'Home', bit: 1 },
-  { state: 'armed_away', service: 'alarm_arm_away', icon: 'ph:lock-key', label: 'Away', bit: 2 },
-  { state: 'armed_night', service: 'alarm_arm_night', icon: 'ph:moon', label: 'Night', bit: 4 },
-  { state: 'armed_vacation', service: 'alarm_arm_vacation', icon: 'ph:airplane', label: 'Vacation', bit: 32 },
+  {
+    state: 'disarmed',
+    service: 'alarm_disarm',
+    icon: 'ph:shield-slash',
+    label: 'Disarm',
+    arm: 'Disarm',
+    ask: 'Enter code to disarm',
+    bit: 0,
+  },
+  {
+    state: 'armed_home',
+    service: 'alarm_arm_home',
+    icon: 'ph:house',
+    label: 'Home',
+    arm: 'Arm Home',
+    ask: 'Enter code to arm Home',
+    bit: 1,
+  },
+  {
+    state: 'armed_away',
+    service: 'alarm_arm_away',
+    icon: 'ph:lock-key',
+    label: 'Away',
+    arm: 'Arm Away',
+    ask: 'Enter code to arm Away',
+    bit: 2,
+  },
+  {
+    state: 'armed_night',
+    service: 'alarm_arm_night',
+    icon: 'ph:moon',
+    label: 'Night',
+    arm: 'Arm Night',
+    ask: 'Enter code to arm Night',
+    bit: 4,
+  },
+  {
+    state: 'armed_vacation',
+    service: 'alarm_arm_vacation',
+    icon: 'ph:airplane',
+    label: 'Vacation',
+    arm: 'Arm Vacation',
+    ask: 'Enter code to arm Vacation',
+    bit: 32,
+  },
   {
     state: 'armed_custom_bypass',
     service: 'alarm_arm_custom_bypass',
     icon: 'ph:shield-star',
     label: 'Custom',
+    arm: 'Arm Custom',
+    ask: 'Enter code to arm Custom',
     bit: 16,
   },
 ]
@@ -72,12 +126,12 @@ export function AlarmModes({ env, entity }: FeatureProps) {
   }
   return (
     <>
-      <Group label="Mode" radio>
+      <Group label={t('Mode')} radio>
         {alarmModes(entity).map(mode => (
           <Control
             key={mode.state}
             icon={mode.icon}
-            label={mode.label}
+            label={t(mode.label)}
             role="radio"
             checked={entity.state === mode.state}
             className="dio-mode"
@@ -92,15 +146,15 @@ export function AlarmModes({ env, entity }: FeatureProps) {
         popover="auto"
         className="dio-sheet"
         role="dialog"
-        aria-label="Alarm code"
+        aria-label={t('Alarm code')}
         onToggle={e => e.newState === 'closed' && setAsked(null)}
       >
         {asked && (
           <>
-            <div className="dio-sheet-title">{asked.state === 'disarmed' ? 'Disarm' : `Arm ${asked.label}`}</div>
+            <div className="dio-sheet-title">{t(asked.arm)}</div>
             <Keypad
               format={codeFormat(entity)}
-              action={asked.state === 'disarmed' ? 'Disarm' : 'Arm'}
+              action={asked.state === 'disarmed' ? t('Disarm') : t('Arm')}
               onCancel={() => sheet.current?.hidePopover()}
               onSubmit={code => {
                 set(asked, code)
@@ -124,16 +178,16 @@ export function VacuumCommands({ env, entity }: FeatureProps) {
   const has = (bit: number) => supports(entity, bit)
   const cleaning = entity.state === 'cleaning'
   return (
-    <Group label="Vacuum">
+    <Group label={t('Vacuum')}>
       {cleaning && has(VACUUM.pause) ? (
-        <Control icon="ph:pause" label="Pause" onPress={run('pause')} />
+        <Control icon="ph:pause" label={t('Pause')} onPress={run('pause')} />
       ) : (
-        has(VACUUM.start) && <Control icon="ph:play" label="Start" onPress={run('start')} />
+        has(VACUUM.start) && <Control icon="ph:play" label={t('Start')} onPress={run('start')} />
       )}
-      {has(VACUUM.stop) && <Control icon="ph:stop" label="Stop" onPress={run('stop')} />}
-      {has(VACUUM.home) && <Control icon="ph:house" label="Dock" onPress={run('return_to_base')} />}
-      {has(VACUUM.spot) && <Control icon="ph:target" label="Clean a spot" onPress={run('clean_spot')} />}
-      {has(VACUUM.locate) && <Control icon="ph:crosshair" label="Locate" onPress={run('locate')} />}
+      {has(VACUUM.stop) && <Control icon="ph:stop" label={t('Stop')} onPress={run('stop')} />}
+      {has(VACUUM.home) && <Control icon="ph:house" label={t('Dock')} onPress={run('return_to_base')} />}
+      {has(VACUUM.spot) && <Control icon="ph:target" label={t('Clean a spot')} onPress={run('clean_spot')} />}
+      {has(VACUUM.locate) && <Control icon="ph:crosshair" label={t('Locate')} onPress={run('locate')} />}
     </Group>
   )
 }
@@ -142,7 +196,7 @@ export function VacuumFanSpeed({ env, entity }: FeatureProps) {
   return (
     <MenuPill
       icon="ph:fan"
-      label="Suction"
+      label={t('Suction')}
       options={listOf(entity, 'fan_speed_list')}
       current={typeof entity.attributes.fan_speed === 'string' ? entity.attributes.fan_speed : null}
       word={option => optionWord(env.hass, entity, option, 'fan_speed')}
@@ -161,13 +215,13 @@ export function MowerCommands({ env, entity }: FeatureProps) {
   const mowing = entity.state === 'mowing'
   const has = (bit: number) => supports(entity, bit)
   return (
-    <Group label="Mower">
+    <Group label={t('Mower')}>
       {mowing && has(MOWER.pause) ? (
-        <Control icon="ph:pause" label="Pause" onPress={run('pause')} />
+        <Control icon="ph:pause" label={t('Pause')} onPress={run('pause')} />
       ) : (
-        has(MOWER.start) && <Control icon="ph:play" label="Start mowing" onPress={run('start_mowing')} />
+        has(MOWER.start) && <Control icon="ph:play" label={t('Start mowing')} onPress={run('start_mowing')} />
       )}
-      {has(MOWER.dock) && <Control icon="ph:house" label="Dock" onPress={run('dock')} />}
+      {has(MOWER.dock) && <Control icon="ph:house" label={t('Dock')} onPress={run('dock')} />}
     </Group>
   )
 }
@@ -176,10 +230,10 @@ export function MowerCommands({ env, entity }: FeatureProps) {
 export function CounterActions({ env, entity }: FeatureProps) {
   const run = (service: string) => () => callService(env.hass, `counter.${service}`, { entity_id: entity.entity_id })
   return (
-    <Group label="Counter">
-      <Control icon="ph:minus-bold" label="Decrease" onPress={run('decrement')} />
-      <Control icon="ph:arrow-counter-clockwise" label="Reset" onPress={run('reset')} />
-      <Control icon="ph:plus-bold" label="Increase" onPress={run('increment')} />
+    <Group label={t('Counter')}>
+      <Control icon="ph:minus-bold" label={t('Decrease')} onPress={run('decrement')} />
+      <Control icon="ph:arrow-counter-clockwise" label={t('Reset')} onPress={run('reset')} />
+      <Control icon="ph:plus-bold" label={t('Increase')} onPress={run('increment')} />
     </Group>
   )
 }
@@ -190,14 +244,14 @@ export function TimerActions({ env, entity }: FeatureProps) {
   const active = entity.state === 'active'
   const idle = entity.state === 'idle'
   return (
-    <Group label="Timer">
+    <Group label={t('Timer')}>
       {active ? (
-        <Control icon="ph:pause" label="Pause" onPress={run('pause')} />
+        <Control icon="ph:pause" label={t('Pause')} onPress={run('pause')} />
       ) : (
-        <Control icon="ph:play" label={idle ? 'Start' : 'Resume'} onPress={run('start')} />
+        <Control icon="ph:play" label={idle ? t('Start') : t('Resume')} onPress={run('start')} />
       )}
-      {!idle && <Control icon="ph:x-bold" label="Cancel" onPress={run('cancel')} />}
-      {!idle && <Control icon="ph:flag-checkered" label="Finish" onPress={run('finish')} />}
+      {!idle && <Control icon="ph:x-bold" label={t('Cancel')} onPress={run('cancel')} />}
+      {!idle && <Control icon="ph:flag-checkered" label={t('Finish')} onPress={run('finish')} />}
     </Group>
   )
 }
@@ -207,7 +261,7 @@ export function SelectOptions({ env, entity }: FeatureProps) {
   const domain = domainOf(entity)
   return (
     <MenuPill
-      label="Option"
+      label={t('Option')}
       options={listOf(entity, 'options')}
       current={entity.state}
       word={option => optionWord(env.hass, entity, option)}
@@ -251,7 +305,7 @@ export function NumericInput({ env, entity }: FeatureProps) {
   const { min, max, step, format, send } = numberInput(env.hass, entity)
   const value = Number(entity.state)
   if (!Number.isFinite(value)) return null
-  return <Stepper label="Value" value={value} step={step} min={min} max={max} format={format} onSend={send} />
+  return <Stepper label={t('Value')} value={value} step={step} min={min} max={max} format={format} onSend={send} />
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -339,14 +393,14 @@ export function UpdateActions({ env, entity }: FeatureProps) {
   const run = (service: string) => () => callService(env.hass, `update.${service}`, { entity_id: entity.entity_id })
   const waiting = entity.state === 'on'
   const installing = entity.attributes.in_progress === true || typeof entity.attributes.in_progress === 'number'
-  if (!waiting) return <Pill icon="ph:check-circle" label="Up to date" disabled onPress={() => {}} />
+  if (!waiting) return <Pill icon="ph:check-circle" label={t('Up to date')} disabled onPress={() => {}} />
   return (
     <div className="dio-group">
-      <Pill icon="ph:skip-forward" label="Skip" disabled={installing} onPress={run('skip')} />
+      <Pill icon="ph:skip-forward" label={t('Skip')} disabled={installing} onPress={run('skip')} />
       {supports(entity, 1) && (
         <Pill
           icon="ph:download"
-          label={installing ? 'Installing' : 'Install'}
+          label={installing ? t('Installing') : t('Install')}
           disabled={installing}
           onPress={run('install')}
         />
@@ -369,7 +423,7 @@ export function PressButton({ env, entity }: FeatureProps) {
   return (
     <Pill
       icon="ph:hand-tap"
-      label={label}
+      label={t(label)}
       flash={flash}
       onPress={() => {
         start()
@@ -394,7 +448,7 @@ export function TrendGraph({ env, entity }: FeatureProps) {
       viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`}
       preserveAspectRatio="none"
       role="img"
-      aria-label="The last 24 hours"
+      aria-label={t('The last 24 hours')}
     >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">

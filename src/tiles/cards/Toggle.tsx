@@ -9,6 +9,7 @@ import type { TileConfig } from '#/tiles/host.tsx'
 import { Tile } from '#/tiles/Tile.tsx'
 import { useGuess } from '#/tiles/guess.ts'
 import { useState } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = { env: TileEnv; config: TileConfig }
 
@@ -51,17 +52,17 @@ export default function Toggle({ env, config }: Props) {
   const members = membersOn(env.hass, entity)
   const word = valve
     ? on
-      ? 'Open'
-      : 'Closed'
+      ? t('Open')
+      : t('Closed')
     : !on
-      ? 'Off'
+      ? t('Off')
       : members !== null
-        ? `${members} on`
+        ? t('{count} on', { count: members })
         : typeof brightness === 'number'
           ? `${Math.max(1, Math.round((brightness / 255) * 100))}%`
           : domain === 'fan' && percentage !== null && percentage > 0
             ? `${Math.round(percentage)}%`
-            : 'On'
+            : t('On')
   // What it is at beside the word, as Home Assistant says it: how humid
   // the room is for a humidifier, and how far open a valve is.
   const reading = numberOf(entity, valve ? 'current_position' : domain === 'humidifier' ? 'current_humidity' : '')
@@ -115,11 +116,11 @@ export default function Toggle({ env, config }: Props) {
         prompt={
           valve
             ? on
-              ? 'Tap again to close'
-              : 'Tap again to open'
+              ? t('Tap again to close')
+              : t('Tap again to open')
             : on
-              ? 'Tap again to turn off'
-              : 'Tap again to turn on'
+              ? t('Tap again to turn off')
+              : t('Tap again to turn on')
         }
         onConfirm={toggle}
       />
@@ -130,7 +131,9 @@ export default function Toggle({ env, config }: Props) {
         env={env}
         config={plain}
         entity={entity}
-        value={on ? Math.max(1, Math.round(((typeof brightness === 'number' ? brightness : lastBrightness) / 255) * 100)) : 0}
+        value={
+          on ? Math.max(1, Math.round(((typeof brightness === 'number' ? brightness : lastBrightness) / 255) * 100)) : 0
+        }
         accent={accent}
         glow={glow}
         onTap={toggle}
@@ -169,7 +172,13 @@ export default function Toggle({ env, config }: Props) {
         entity={entity}
         value={on && target !== null ? Math.round(target) : 0}
         accent={accent}
-        format={v => (v === 0 ? 'Off' : reading !== null ? `To ${v}% · ${Math.round(reading)}%` : `To ${v}%`)}
+        format={v =>
+          v === 0
+            ? t('Off')
+            : reading !== null
+              ? `${t('To {value}', { value: `${v}%` })} · ${Math.round(reading)}%`
+              : t('To {value}', { value: `${v}%` })
+        }
         onTap={toggle}
         onSend={v =>
           v === 0

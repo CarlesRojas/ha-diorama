@@ -1,4 +1,5 @@
 import type { EntityState, HomeAssistant } from '#/types.ts'
+import { t } from '#/tiles/i18n.ts'
 
 // What a tap or a hold on a tile does, in the format Home Assistant's own
 // cards use for tap_action and hold_action. `default` keeps the tile's own.
@@ -39,7 +40,9 @@ export function haptic(kind: 'light' | 'medium' | 'selection' = 'light') {
 // misses one press, like a TV still waking up, is no news to whoever pressed.
 export function callService(hass: HomeAssistant, action: string, data?: Record<string, unknown>) {
   const [domain, service] = action.split('.', 2)
-  return hass.callService(domain, service, data, undefined, false).catch(error => console.error(`Diorama tiles: ${action}`, error))
+  return hass
+    .callService(domain, service, data, undefined, false)
+    .catch(error => console.error(`Diorama tiles: ${action}`, error))
 }
 
 function navigate(path: string, replace = false) {
@@ -54,7 +57,7 @@ export function runAction(env: TileEnv, action: ActionConfig | undefined, fallba
   if (action.action === 'none') return
   if (action.confirmation) {
     const text = typeof action.confirmation === 'object' ? action.confirmation.text : undefined
-    if (!confirm(text ?? 'Are you sure?')) return
+    if (!confirm(text ?? t('Are you sure?'))) return
   }
   const entityId = action.entity ?? env.entityId
   switch (action.action) {

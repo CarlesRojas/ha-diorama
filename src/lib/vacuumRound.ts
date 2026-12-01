@@ -1,5 +1,6 @@
 import { vacuumRoomName } from '#/lib/vacuum.ts'
 import type { EntityState, HomeAssistant } from '#/types.ts'
+import { t } from '#/tiles/i18n.ts'
 
 // What a robot vacuum says about the round it is on, beyond the vacuum's own
 // state: what it is doing in detail, what has gone wrong, the room it is in,
@@ -231,9 +232,9 @@ const spaced = (key: string) => key.replace(/_/g, ' ').replace(/^./, c => c.toUp
 // by room, by zone or with the mop on, are cleaning or mopping at a glance.
 function wordsFor(hass: HomeAssistant, entity: EntityState | undefined, key: string) {
   const own = WORDS[key]
-  if (own) return own
-  if (/mop(p)?ing$/.test(key)) return 'Mopping'
-  if (/cleaning$/.test(key)) return 'Cleaning'
+  if (own) return t(own)
+  if (/mop(p)?ing$/.test(key)) return t('Mopping')
+  if (/cleaning$/.test(key)) return t('Cleaning')
   const said = entity && hass.formatEntityState?.(entity)
   return said && said !== key ? said : spaced(key)
 }
@@ -280,7 +281,7 @@ export function vacuumRound(hass: HomeAssistant, entityId: string, named: RoundE
   // is read from the time it has left, over a robot that is resting.
   const dryingLeft = inMinutes(pick('drying'))
   if (dryingLeft !== undefined && dryingLeft > 0 && resting) {
-    round.doing = 'Drying the mop'
+    round.doing = t('Drying the mop')
     round.drying = minutesText(dryingLeft)
   } else if (stationKey && resting) round.doing = wordsFor(hass, station, stationKey)
   else if (key && vacuum.state !== 'paused') round.doing = wordsFor(hass, status, key)
