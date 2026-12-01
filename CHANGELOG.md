@@ -18,6 +18,10 @@ moves that section under the new version and uses it as the release notes.
 
 - A click on a paused robot vacuum in 3D sends it home, as it does while it cleans, instead of carrying on with the round.
 
+### Fixed
+
+- Helpers like toggles, numbers and option lists, scenes and scripts can now be bound to an item, including helpers set up in YAML.
+
 ## [1.11.1] - 2026-11-17
 
 ### Changed
