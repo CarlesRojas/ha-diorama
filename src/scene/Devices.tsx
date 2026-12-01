@@ -124,9 +124,9 @@ function tapAgain(entityId: string, service: string, state: string | undefined) 
     case 'media_play':
       return 'Tap again to play'
     case 'start':
-      return 'Tap again to start'
+      return 'Tap again to clean'
     case 'return_to_base':
-      return 'Tap again to dock'
+      return 'Tap again to go home'
     case 'lock':
       return 'Tap again to lock'
     case 'unlock':

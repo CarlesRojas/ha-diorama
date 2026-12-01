@@ -12,6 +12,12 @@ export type VacuumConfig = TileConfig &
     // rather than in an attribute of its own. Without it, a battery sensor
     // on the same device is used.
     battery_entity?: string
+    // What the tap on the tile does: start-pause starts it and pauses it
+    // while it cleans, clean-dock starts a full clean and sends it home
+    // while it is out, cleaning or paused, as a click on the robot in 3D
+    // does. clean-dock unless it is set, on a tile that takes two taps,
+    // and start-pause on one that takes one.
+    main_tap?: 'start-pause' | 'clean-dock'
   }
 
 // The vacuum's supported_features bits.
@@ -53,8 +59,9 @@ function batterySensor(hass: TileEnv['hass'], entityId: string | undefined) {
 // it is, each only when the vacuum says it, see vacuumRound. That progress
 // also fills the tile that far while it cleans. Resting, it says its battery, or how long the dock has left drying
 // the mop.
-// With confirm the tap on the tile starts or pauses it only on a second
-// tap, and the buttons in the corner still act on one.
+// With confirm the tap on the tile acts only on a second tap, and starts a
+// full clean or sends it home rather than pausing it, see main_tap. The
+// buttons in the corner still act on one.
 export default function Vacuum({ env, config }: Props) {
   const entity = env.hass.states[config.entity!]
   const features = Number(entity?.attributes.supported_features ?? 0)
@@ -63,6 +70,8 @@ export default function Vacuum({ env, config }: Props) {
   const run = (service: string) => () => callService(env.hass, `vacuum.${service}`, { entity_id: config.entity })
   const pause = run(supports(PAUSE) ? 'pause' : 'stop')
   const start = run('start')
+  const home = run('return_to_base')
+  const docks = (config.main_tap ?? (config.confirm ? 'clean-dock' : 'start-pause')) === 'clean-dock'
 
   const battery =
     config.battery_entity ??
@@ -75,11 +84,11 @@ export default function Vacuum({ env, config }: Props) {
   const paused = entity?.state === 'paused'
   // Out on a round, what it has done so far. Resting, its battery, or the
   // mop drying.
-  const out = cleaning || paused || round.room !== undefined
+  const away = cleaning || paused || round.room !== undefined
   const progress = round.progress !== undefined ? `${Math.round(round.progress)}%` : undefined
   const state = round.drying
     ? `${doing} · ${round.drying}`
-    : out
+    : away
       ? [doing, round.room, progress].filter(Boolean).join(' · ')
       : Number.isFinite(level) && (sensor !== undefined || entity?.attributes.battery_level !== undefined)
         ? `${doing} · ${Math.round(level)}%`
@@ -95,21 +104,34 @@ export default function Vacuum({ env, config }: Props) {
         supports(START) && <Control icon="ph:play" label="Start" onPress={start} />
       )}
       {supports(STOP) && <Control icon="ph:stop" label="Stop" onPress={run('stop')} />}
-      {supports(RETURN_HOME) && <Control icon="ph:house" label="Dock" onPress={run('return_to_base')} />}
+      {supports(RETURN_HOME) && <Control icon="ph:house" label="Dock" onPress={home} />}
     </>
   )
+  // What the tap on the tile does now, and whether it ends something, which
+  // a tile that takes two taps shows by cutting its lit part back.
+  const out = cleaning || paused
+  const ends = docks ? out : cleaning
+  const tap = docks ? (out ? home : start) : cleaning ? pause : start
   if (config.confirm)
     return (
       <ConfirmTile
         env={env}
         config={config}
         entity={entity}
-        on={cleaning}
+        on={ends}
         level={filled}
         toggles
         state={state}
-        prompt={cleaning ? 'Tap again to pause' : 'Tap again to start'}
-        onConfirm={cleaning ? pause : start}
+        prompt={
+          docks
+            ? out
+              ? 'Tap again to go home'
+              : 'Tap again to clean'
+            : cleaning
+              ? 'Tap again to pause'
+              : 'Tap again to start'
+        }
+        onConfirm={tap}
         controls={controls}
       />
     )
@@ -123,7 +145,7 @@ export default function Vacuum({ env, config }: Props) {
         on
         accent="var(--_accent)"
         format={() => state}
-        onTap={pause}
+        onTap={tap}
         onSend={() => {}}
         readOnly
         controls={controls}
@@ -137,7 +159,7 @@ export default function Vacuum({ env, config }: Props) {
       active={cleaning}
       toggles
       state={state}
-      onTap={cleaning ? pause : start}
+      onTap={tap}
       controls={controls}
     />
   )

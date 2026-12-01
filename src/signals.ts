@@ -327,8 +327,10 @@ export function clickAction(
     // member.
     case 'group':
       return { domain: 'homeassistant', service: 'toggle' }
+    // Out on a round, cleaning or paused, it is sent home. Anywhere else,
+    // docked, stopped or on its way home, it starts a full clean.
     case 'vacuum':
-      return { domain, service: state === 'cleaning' ? 'return_to_base' : 'start' }
+      return { domain, service: state === 'cleaning' || state === 'paused' ? 'return_to_base' : 'start' }
     // A lock is locked or unlocked by what it is now, so a click on an
     // unlocked door locks it rather than asking it to unlock again.
     case 'lock':
@@ -358,6 +360,8 @@ export function clickOutcome(hass: HomeAssistant, entityId: string, on?: boolean
   if (!action) return undefined
   // A speaker or a TV that pauses or plays stays on.
   if (domain === 'media_player' && action.service !== 'toggle') return undefined
+  // A vacuum runs once started and stops once sent home, whatever it was.
+  if (domain === 'vacuum') return action.service === 'start'
   const now = on ?? signalValues(hass, entityId).on
   return now === undefined ? undefined : !now
 }

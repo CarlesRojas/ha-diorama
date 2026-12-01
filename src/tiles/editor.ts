@@ -9,6 +9,7 @@ export type Extra =
   | 'invert'
   | 'battery_entity'
   | 'round'
+  | 'main_tap'
   | 'tap_behavior'
   | 'camera'
   | 'calendar'
@@ -36,6 +37,7 @@ const LABELS: Record<string, string> = {
   invert: 'Inverted',
   battery_entity: 'Battery sensor',
   round: 'Round in progress',
+  main_tap: 'Tap on the tile',
   status_entity: 'Status sensor',
   room_entity: 'Room sensor',
   progress_entity: 'Progress sensor',
@@ -70,6 +72,7 @@ const HELPERS: Record<string, string> = {
   state_text: 'Replaces the line under the name',
   invert: 'For a screen that comes down to open',
   battery_entity: 'Found on the same device when empty',
+  main_tap: 'Sends it home with two taps, and pauses it with one, when empty',
   status_entity: 'What it is doing in detail, like washing the mop. Found on the same device when empty',
   room_entity: 'Found on the same device when empty',
   progress_entity: 'How far through the round it is, in %. Found on the same device when empty',
@@ -108,6 +111,20 @@ const EXTRAS: Record<Extra, Field[]> = {
   confirm: [],
   battery_entity: [
     { name: 'battery_entity', selector: { entity: { filter: { domain: 'sensor', device_class: 'battery' } } } },
+  ],
+  main_tap: [
+    {
+      name: 'main_tap',
+      selector: {
+        select: {
+          mode: 'dropdown',
+          options: [
+            { value: 'start-pause', label: 'Starts it, and pauses it while it cleans' },
+            { value: 'clean-dock', label: 'Starts a full clean, and sends it home while it is out' },
+          ],
+        },
+      },
+    },
   ],
   // Folded away, since they are found on their own on most vacuums.
   round: [

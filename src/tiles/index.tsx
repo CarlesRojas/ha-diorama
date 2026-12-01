@@ -255,7 +255,7 @@ const CARDS: Card[] = [
   },
   {
     type: 'dio-vacuum',
-    element: entityCard<VacuumConfig>(VACUUM_DOMAINS, Vacuum, ['battery_entity', 'round', 'confirm'], true),
+    element: entityCard<VacuumConfig>(VACUUM_DOMAINS, Vacuum, ['battery_entity', 'main_tap', 'round', 'confirm'], true),
     wide: true,
     domains: VACUUM_DOMAINS,
     name: 'Diorama Vacuum',
