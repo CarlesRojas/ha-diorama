@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-02
+
 ### Added
 
 - An item bound to a device can be set to Requires two taps, so a click on it in 3D, and a tap on its widget in the side panel, only acts on a second one within four seconds, with a small Tap again note over the item while it waits. Covers, robot vacuums, locks and media players can now take two taps on their widgets as well.
@@ -778,7 +780,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.11.1...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.9.0...v1.10.0
