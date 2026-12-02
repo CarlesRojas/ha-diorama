@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-02
+
 ### Changed
 
 - The Tap again note over an item set to two taps looks like one of the card's widgets, lighting half of itself and running back to nothing, and fades in and out.
@@ -788,7 +790,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.1...HEAD
+[1.12.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.10.0...v1.11.0
