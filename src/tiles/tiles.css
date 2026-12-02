@@ -3553,6 +3553,29 @@
   transition: none;
 }
 
+/* The Tap again note over a piece in 3D whose device takes two taps: a two
+   tap tile, only smaller and shorter, with one line for what the second tap
+   will do. It is never pressed itself. */
+.dio-tap-again {
+  height: auto;
+  border-radius: min(var(--_radius), 16px);
+}
+
+.dio-tap-again .dio-tile {
+  min-height: 0;
+  padding: 7px 14px;
+  gap: 0;
+  border-radius: inherit;
+  cursor: default;
+}
+
+.dio-tap-again .dio-name {
+  display: block;
+  white-space: nowrap;
+  font-size: var(--_state-size);
+  line-height: 1.25;
+}
+
 /* The lock's green wash waits for the second tap and fades in then. */
 .dio-open-door .dio-tile {
   --_wash: 0;

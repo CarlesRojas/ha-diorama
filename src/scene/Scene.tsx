@@ -193,6 +193,7 @@ export default function Scene({
         <Devices
           hass={hass}
           config={config}
+          view={`${floor ?? ''} ${focus ?? ''}`}
           onPick={onPickDecoration}
           tries={tries}
           onTry={onTry}

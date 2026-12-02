@@ -1,0 +1,83 @@
+import { addStyles, injectProperties } from '#/host.tsx'
+import { FADE_IN_MS, FADE_OUT_MS, stillMotion } from '#/tiles/fade.ts'
+import tilesCss from '#/tiles/tiles.css?inline'
+import { runConfirm } from '#/tiles/twice.ts'
+
+// The note over a piece in 3D whose device takes two taps, once the first
+// has landed: a small widget of the card's own, a two tap tile in all but
+// size, built from the same styles. It says what the second tap will do,
+// lights half of itself and runs back to nothing over the time the second
+// tap has, as the widget does. It fades in when it shows and out when it
+// goes, unless the system asks for less motion.
+
+export const TAP_AGAIN_TAG = 'dio-tap-again'
+
+const MARKUP = `
+  <div class="dio-fill dio-confirm dio-tap-again" data-step="1">
+    <div class="dio-tile"><div class="dio-text"><div class="dio-name"></div></div></div>
+    <div class="dio-fill-lit" inert>
+      <div class="dio-tile" data-active><div class="dio-text"><div class="dio-name"></div></div></div>
+    </div>
+  </div>
+`
+
+export class TapAgainElement extends HTMLElement {
+  private lit: HTMLElement
+  private names: HTMLElement[]
+  private stop: (() => void) | null = null
+  private fade: Animation | null = null
+
+  constructor() {
+    super()
+    const root = this.attachShadow({ mode: 'open' })
+    injectProperties(tilesCss, 'diorama-tiles-properties')
+    addStyles(root, tilesCss)
+    root.innerHTML = MARKUP
+    this.lit = root.querySelector('.dio-fill-lit')!
+    this.names = [...root.querySelectorAll<HTMLElement>('.dio-name')]
+    this.setAttribute('role', 'status')
+  }
+
+  // Shows `prompt` and starts the wait over, on a light dashboard or a dark
+  // one.
+  show(prompt: string, light: boolean) {
+    for (const name of this.names) name.textContent = prompt
+    this.toggleAttribute('data-light', light)
+    this.stop?.()
+    this.stop = runConfirm(this.lit, false, () => (this.stop = null))
+    this.fade?.cancel()
+    this.fade = stillMotion()
+      ? null
+      : this.animate(
+          [
+            { opacity: 0, transform: 'translateY(6px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: FADE_IN_MS, easing: 'ease-out' },
+        )
+  }
+
+  // Fades out and takes itself off the page.
+  hide() {
+    this.stop?.()
+    this.stop = null
+    this.fade?.cancel()
+    if (stillMotion() || !this.isConnected) return this.remove()
+    this.fade = this.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(6px)' }], {
+      duration: FADE_OUT_MS,
+      easing: 'ease-in',
+      fill: 'forwards',
+    })
+    this.fade.onfinish = () => this.remove()
+  }
+
+  disconnectedCallback() {
+    this.stop?.()
+    this.stop = null
+  }
+}
+
+export function tapAgainElement() {
+  if (!customElements.get(TAP_AGAIN_TAG)) customElements.define(TAP_AGAIN_TAG, TapAgainElement)
+  return document.createElement(TAP_AGAIN_TAG) as TapAgainElement
+}

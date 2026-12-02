@@ -9,6 +9,14 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- The Tap again note over an item set to two taps looks like one of the card's widgets, lighting half of itself and running back to nothing, and fades in and out.
+
+### Fixed
+
+- The Tap again note over an item set to two taps now goes away when the wait runs out, and as soon as the view leaves its room or floor.
+
 ## [1.12.0] - 2026-12-02
 
 ### Added

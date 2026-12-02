@@ -35,6 +35,9 @@ import { t } from '#/tiles/i18n.ts'
 type Props = {
   hass: HomeAssistant | null
   config: CardConfig
+  // What is in view, the floor and the room, which a wait for a second tap
+  // does not outlive.
+  view?: string
   // In the editor, a press also picks the piece it landed on.
   onPick?: (id: string) => void
   // In the editor, the states tried on pieces, and a click on one steps its
@@ -260,6 +263,7 @@ export default function Devices({
   onRoom,
   stairs,
   onStairs,
+  view,
 }: Props) {
   const devices = config.devices ?? []
   const decorations = config.decorations ?? []
@@ -297,31 +301,58 @@ export default function Devices({
   // event has to cross the card's shadow root to reach it.
   const gl = useThree(state => state.gl)
   const get = useThree(state => state.get)
+  // The dialog takes over from a wait for a second tap.
   const openMoreInfo = (entityId: string) => {
+    disarm()
     gl.domElement.dispatchEvent(
       new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }),
     )
   }
 
-  // The device whose first click is waiting for the second, and the piece
-  // that click landed on, which shows the wait. What a click reads is kept
-  // apart from what is drawn, so two quick ones never both find the wait
-  // not started.
-  const [armed, setArmed] = useState<{ entity: string; item: string; prompt: string } | null>(null)
+  // The device whose first click is waiting for the second, the piece that
+  // click landed on, which shows the wait in a note over it, and what the
+  // device was doing then. Once the wait is over the note stays a moment to
+  // fade out, `leaving`. What a click reads is kept apart from what is
+  // drawn, so two quick ones never both find the wait not started.
+  const [pill, setPill] = useState<{
+    key: number
+    entity: string
+    item: string
+    prompt: string
+    state: string | undefined
+    leaving?: boolean
+  } | null>(null)
   // By entity, with the timer that ends the wait. Only one waits at a time.
   const [waiting] = useState(() => new Map<string, ReturnType<typeof setTimeout>>())
   const disarm = () => {
-    if (waiting.size === 0) return
     for (const timer of waiting.values()) clearTimeout(timer)
     waiting.clear()
-    setArmed(null)
+    setPill(now => (now && !now.leaving ? { ...now, leaving: true } : now))
   }
   useEffect(
     () => () => {
       for (const timer of waiting.values()) clearTimeout(timer)
+      waiting.clear()
     },
     [waiting],
   )
+  // The wait ends with the view it started in: going back to the whole
+  // home, to another room or to another floor. It also ends when the device
+  // changes on its own, so the second tap never does what the note no
+  // longer says, and when the page is put away.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => disarm(), [view])
+  const armedState = pill && !pill.leaving ? hass?.states[pill.entity]?.state : undefined
+  useEffect(() => {
+    if (pill && !pill.leaving && armedState !== pill.state) disarm()
+  })
+  useEffect(() => {
+    const away = () => {
+      if (document.hidden) disarm()
+    }
+    document.addEventListener('visibilitychange', away)
+    return () => document.removeEventListener('visibilitychange', away)
+  })
 
   // A device a click has nothing to switch on, like a camera or a
   // thermostat, opens its dialog instead. One set to two taps only acts on
@@ -336,7 +367,13 @@ export default function Devices({
       disarm()
       haptic('selection')
       waiting.set(entityId, setTimeout(disarm, CONFIRM_MS))
-      setArmed({ entity: entityId, item, prompt: tapAgain(entityId, action.service, entity?.state) })
+      setPill({
+        key: performance.now(),
+        entity: entityId,
+        item,
+        prompt: tapAgain(entityId, action.service, entity?.state),
+        state: entity?.state,
+      })
       return
     }
     if (waiting.size > 0) haptic('medium')
@@ -588,7 +625,16 @@ export default function Devices({
           />
         )
       })}
-      {armed && <TapAgain key={`${armed.entity} ${armed.item}`} item={armed.item} prompt={armed.prompt} />}
+      {pill && (
+        <TapAgain
+          key={pill.key}
+          item={pill.item}
+          prompt={pill.prompt}
+          light={hass?.themes?.darkMode === false}
+          leaving={!!pill.leaving}
+          onGone={() => setPill(now => (now?.key === pill.key ? null : now))}
+        />
+      )}
     </>
   )
 }
