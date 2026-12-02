@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { claimedSince, LONG_PRESS_MS } from '#/lib/longPress.ts'
 import { haptic } from '#/tiles/actions.ts'
 
@@ -6,8 +6,10 @@ import { haptic } from '#/tiles/actions.ts'
 const SLOP_PX = 10
 // A touch long press can also raise a context menu. One hold, not two.
 const SETTLE_MS = 800
+// How long a tap waits for a second one, on a tile that has a double tap.
+const DOUBLE_TAP_MS = 250
 
-type Options = { onTap?: () => void; onHold?: () => void; haptics?: boolean }
+type Options = { onTap?: () => void; onHold?: () => void; onDoubleTap?: () => void; haptics?: boolean }
 
 // Tap, long press, right click and keyboard on a tile. A tap runs on click,
 // so a press that turned into a scroll or a hold never also taps. Inner
@@ -16,7 +18,9 @@ type Options = { onTap?: () => void; onHold?: () => void; haptics?: boolean }
 // along a slider inside it, never taps it. A long press is only ever a
 // press on the tile itself held still, never one on a control inside it,
 // one that moved, or one that something else took on the way.
-export function useTileGestures({ onTap, onHold, haptics = true }: Options) {
+// With a double tap, a tap waits a moment for a second one, the way Home
+// Assistant's own cards do, and only runs if none comes.
+export function useTileGestures({ onTap, onHold, onDoubleTap, haptics = true }: Options) {
   const [pressed, setPressed] = useState(false)
   const press = useRef({
     timer: 0,
@@ -32,7 +36,15 @@ export function useTileGestures({ onTap, onHold, haptics = true }: Options) {
     inner: false,
     // Whether the tile's own press is still held down.
     holding: false,
+    // The first tap of what may be a double tap, until it runs alone.
+    single: 0,
   })
+
+  // A tap still waiting for its second one never runs once the tile is gone.
+  useEffect(() => {
+    const p = press.current
+    return () => clearTimeout(p.single)
+  }, [])
 
   const cancel = () => {
     clearTimeout(press.current.timer)
@@ -50,6 +62,22 @@ export function useTileGestures({ onTap, onHold, haptics = true }: Options) {
   }
 
   const tap = () => {
+    if (onDoubleTap) {
+      const p = press.current
+      if (p.single) {
+        clearTimeout(p.single)
+        p.single = 0
+        if (haptics) haptic('medium')
+        return onDoubleTap()
+      }
+      p.single = window.setTimeout(() => {
+        p.single = 0
+        if (!onTap) return
+        if (haptics) haptic('light')
+        onTap()
+      }, DOUBLE_TAP_MS)
+      return
+    }
     if (!onTap) return
     if (haptics) haptic('light')
     onTap()

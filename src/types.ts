@@ -25,6 +25,9 @@ export type EntityRegistryEntry = {
   entity_category?: string | null
   // The integration it comes from, like androidtv_remote.
   platform?: string
+  // The integration's own name for what it is, the same in every language,
+  // like cleaning_progress.
+  translation_key?: string | null
 }
 
 export type DeviceRegistryEntry = {
@@ -32,6 +35,11 @@ export type DeviceRegistryEntry = {
   area_id?: string | null
   name?: string | null
   name_by_user?: string | null
+  // The device it hangs off, like the robot a vacuum's dock belongs to.
+  via_device_id?: string | null
+  // The integrations' entries that made it, so a robot and a dock set up
+  // together share one.
+  config_entries?: string[]
 }
 
 // Minimal subset of the hass object HA passes to cards.
@@ -176,6 +184,10 @@ export type DeviceConfig = {
   levels?: Record<string, string>
   // Decoration items that stand in for this device in 3D.
   decorations?: string[]
+  // A click or tap on any of its items acts only on a second one within a
+  // few seconds, and the tile the side panel makes for it takes two taps
+  // too, so a stray one never sets it off.
+  confirm?: boolean
 }
 
 // A decoration item placed in a room: furniture, lamps, plants and the like.
@@ -290,6 +302,13 @@ export type CardConfig = {
   // With true, the floor switch of a home of several floors has one more
   // button above the floors, which shows them all at once, stacked.
   all_floors?: boolean
+  // The language the card's widgets and words speak, en, de, fr, nl, it, es, pl, sv, cs or pt, in place
+  // of the one of the profile. See src/tiles/i18n.ts.
+  language?: string
+  // Room left between one floor and the next in that view, in meters, over
+  // the height their stairs climb, so what is on each floor is easier to see
+  // and to tap. Nothing by default.
+  floor_gap?: number
   // The side panel's own section for the whole home, under its `name`,
   // Home by default: the tiles of its `entities`, in this order. With any
   // set, it is all the panel shows with the whole home in view, unless

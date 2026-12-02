@@ -107,6 +107,7 @@ const KIND_MODELS: Record<string, FamilyModel> = {
   litter_box: HearthModel,
   water_heater: HearthModel,
   pc_tower: GadgetModel,
+  mini_pc: GadgetModel,
   laptop: GadgetModel,
   wireless_charger: GadgetModel,
   projector_ust: GadgetModel,

@@ -155,6 +155,14 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
     onChange(on ? { ...rest, all_floors: true } : rest)
   }
 
+  // The room left between floors in the all floors view, in meters. None is
+  // the default, so it is not written down.
+  const floorGap = config.floor_gap ?? 0
+  const setFloorGap = (meters: number) => {
+    const { floor_gap: _, ...rest } = config
+    onChange(meters > 0 ? { ...rest, floor_gap: meters } : rest)
+  }
+
   // The rooms the view of the whole home frames. None chosen frames them
   // all, so an empty list is not written down.
   const framed = config.frame_rooms ?? []
@@ -511,6 +519,29 @@ export default function CardPanel({ hass, config, onChange, opening, onOpen }: P
                   onChange={setAllFloors}
                 />
               </label>
+            )}
+            {floorSwitch && allFloors && (
+              <div className="border-separator flex flex-col gap-2 border-t py-3">
+                <div className="flex items-center gap-2">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-[13px]">Space between floors</span>
+                    <span className="text-label-2 text-xs">
+                      In the all floors view, so what is on each one is easier to see and tap
+                    </span>
+                  </span>
+                  <span className="text-label-2 text-xs tabular-nums">{floorGap.toFixed(1)} m</span>
+                  <ResetButton label="Space between floors" changed={floorGap > 0} onReset={() => setFloorGap(0)} />
+                </div>
+                <Slider
+                  aria-label="Space between floors"
+                  className="w-full"
+                  min={0}
+                  max={4}
+                  step={0.1}
+                  value={floorGap}
+                  onChange={e => setFloorGap(Number(e.target.value))}
+                />
+              </div>
             )}
           </div>
         </Section>

@@ -10,6 +10,7 @@ import {
   supports,
   type FeatureProps,
 } from '#/tiles/features/parts.tsx'
+import { t } from '#/tiles/i18n.ts'
 
 // The features of a speaker or a TV.
 
@@ -47,27 +48,27 @@ export function Playback(props: FeatureProps) {
   const off = OFF.includes(entity.state)
   const has = (bit: number) => supports(entity, bit)
   return (
-    <Group label="Playback">
+    <Group label={t('Playback')}>
       {!off && has(MEDIA.previous) && (
-        <Control icon="ph:skip-back" label="Previous" onPress={run(props, 'media_previous_track')} />
+        <Control icon="ph:skip-back" label={t('Previous')} onPress={run(props, 'media_previous_track')} />
       )}
       {!off && has(playing ? MEDIA.pause : MEDIA.play) && (
         <Control
           icon={playing ? 'ph:pause' : 'ph:play'}
-          label={playing ? 'Pause' : 'Play'}
+          label={playing ? t('Pause') : t('Play')}
           onPress={run(props, 'media_play_pause')}
         />
       )}
       {!off && !has(MEDIA.pause) && playing && has(MEDIA.stop) && (
-        <Control icon="ph:stop" label="Stop" onPress={run(props, 'media_stop')} />
+        <Control icon="ph:stop" label={t('Stop')} onPress={run(props, 'media_stop')} />
       )}
       {!off && has(MEDIA.next) && (
-        <Control icon="ph:skip-forward" label="Next" onPress={run(props, 'media_next_track')} />
+        <Control icon="ph:skip-forward" label={t('Next')} onPress={run(props, 'media_next_track')} />
       )}
       {has(off ? MEDIA.turnOn : MEDIA.turnOff) && (
         <Control
           icon="ph:power-bold"
-          label={off ? 'Turn on' : 'Turn off'}
+          label={off ? t('Turn on') : t('Turn off')}
           onPress={run(props, off ? 'turn_on' : 'turn_off')}
         />
       )}
@@ -85,7 +86,7 @@ export function VolumeSlider(props: FeatureProps) {
   const muted = entity.attributes.is_volume_muted === true
   return (
     <Slider
-      label="Volume"
+      label={t('Volume')}
       icon={volumeIcon(level, muted)}
       value={level}
       fill="var(--_volume-fill, var(--_accent-media))"
@@ -103,16 +104,16 @@ export function VolumeButtons(props: FeatureProps) {
   const { entity } = props
   const muted = entity.attributes.is_volume_muted === true
   return (
-    <Group label="Volume">
+    <Group label={t('Volume')}>
       {supports(entity, MEDIA.volumeMute) && (
         <Control
           icon={muted ? 'ph:speaker-x' : 'ph:speaker-high'}
-          label={muted ? 'Unmute' : 'Mute'}
+          label={muted ? t('Unmute') : t('Mute')}
           onPress={run(props, 'volume_mute', { is_volume_muted: !muted })}
         />
       )}
-      <Control icon="ph:minus-bold" label="Quieter" onPress={run(props, 'volume_down')} />
-      <Control icon="ph:plus-bold" label="Louder" onPress={run(props, 'volume_up')} />
+      <Control icon="ph:minus-bold" label={t('Quieter')} onPress={run(props, 'volume_down')} />
+      <Control icon="ph:plus-bold" label={t('Louder')} onPress={run(props, 'volume_up')} />
     </Group>
   )
 }
@@ -122,7 +123,7 @@ export function Source(props: FeatureProps) {
   return (
     <MenuPill
       icon="ph:sliders-horizontal"
-      label="Source"
+      label={t('Source')}
       options={listOf(entity, 'source_list')}
       current={typeof entity.attributes.source === 'string' ? entity.attributes.source : null}
       word={option => optionWord(props.env.hass, entity, option, 'source')}
@@ -136,7 +137,7 @@ export function SoundMode(props: FeatureProps) {
   return (
     <MenuPill
       icon="ph:waveform"
-      label="Sound"
+      label={t('Sound')}
       options={listOf(entity, 'sound_mode_list')}
       current={typeof entity.attributes.sound_mode === 'string' ? entity.attributes.sound_mode : null}
       word={option => optionWord(props.env.hass, entity, option, 'sound_mode')}

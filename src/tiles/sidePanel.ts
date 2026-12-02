@@ -4,6 +4,7 @@ import { onRoomFilter, roomFilter } from '#/lib/roomFilter.ts'
 import { thisScreen } from '#/lib/screen.ts'
 import { autoGroups } from '#/tiles/auto.ts'
 import type { CardConfig as PlanConfig, HomeAssistant } from '#/types.ts'
+import { t } from '#/tiles/i18n.ts'
 
 type CardConfig = {
   type: string
@@ -249,7 +250,7 @@ export class SidePanel extends HTMLElement {
     this.cardsSlot.className = 'cards'
     this.empty = document.createElement('div')
     this.empty.className = 'empty'
-    this.empty.textContent = 'Nothing to control here'
+    this.empty.textContent = t('Nothing to control here')
     side.appendChild(this.cardsSlot)
     this.root.append(this.mainSlot, side)
     shadow.appendChild(this.root)
@@ -457,6 +458,7 @@ export class SidePanel extends HTMLElement {
       any ||= !off && !card.hasAttribute('data-away')
     }
     this.empty.hidden = any
+    this.empty.textContent = t('Nothing to control here')
   }
 
   private onResize = () => this.updateReserved()

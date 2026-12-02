@@ -812,6 +812,13 @@ export default function Editor({ hass, config, onChange, onSave }: Props) {
       devices.map(d => (d.entity_id === entityId ? { ...d, levels } : d)),
     )
 
+  // A setting of the device itself, the same for every piece it drives.
+  const updateDevice = (entityId: string, patch: Partial<DeviceConfig>) =>
+    commit(
+      rooms,
+      devices.map(d => (d.entity_id === entityId ? { ...d, ...patch } : d)),
+    )
+
   const assignArea = (roomId: string, areaId: string | undefined) => {
     const room = rooms.find(r => r.id === roomId)
     if (!room || room.area_id === areaId) return
@@ -1367,6 +1374,7 @@ export default function Editor({ hass, config, onChange, onSave }: Props) {
       onRemove={removeDecoration}
       onBind={bindDecoration}
       onDeviceLevels={setDeviceLevels}
+      onUpdateDevice={updateDevice}
       onStandOn={standOn}
       onPutOn={putOn}
       onPointTop={setPointedTop}

@@ -1,4 +1,5 @@
 import Card from '#/Card.tsx'
+import { askLanguage } from '#/tiles/i18n.ts'
 import { decorationKind } from '#/decoration/catalog.ts'
 import { modelIdOf, registerModels, validModel } from '#/decoration/models.ts'
 import Editor from '#/editor/Editor.tsx'
@@ -197,6 +198,7 @@ class DioramaCard extends ReactHost<CardConfig> {
     // shape it will be drawn in.
     const next = migrate(config)
     validate(next)
+    askLanguage(next.language)
     this.backdrop = next.background
     // The side panel hands hass on to Home Assistant's own cards, which
     // read whatever they like, so it is handed every change.

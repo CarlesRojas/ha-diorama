@@ -8,6 +8,8 @@ type Field = { name: string; required?: boolean; selector?: Record<string, unkno
 export type Extra =
   | 'invert'
   | 'battery_entity'
+  | 'round'
+  | 'main_tap'
   | 'tap_behavior'
   | 'camera'
   | 'calendar'
@@ -29,11 +31,19 @@ const LABELS: Record<string, string> = {
   never_hide: 'Never hide',
   tap_action: 'Tap action',
   hold_action: 'Hold action',
+  double_tap_action: 'Double tap action',
   haptic: 'Vibrate on tap',
   color: 'Color while on',
   state_text: 'State text',
   invert: 'Inverted',
   battery_entity: 'Battery sensor',
+  round: 'Round in progress',
+  main_tap: 'Tap on the tile',
+  status_entity: 'Status sensor',
+  error_entity: 'Error sensor',
+  room_entity: 'Room sensor',
+  progress_entity: 'Progress sensor',
+  drying_entity: 'Mop drying time sensor',
   tap_behavior: 'Tap opens',
   camera_view: 'Camera view',
   aspect_ratio: 'Aspect ratio',
@@ -64,6 +74,12 @@ const HELPERS: Record<string, string> = {
   state_text: 'Replaces the line under the name',
   invert: 'For a screen that comes down to open',
   battery_entity: 'Found on the same device when empty',
+  main_tap: 'Sends it home with two taps, and pauses it with one, when empty',
+  status_entity: 'What it is doing in detail, like washing the mop. Found on the same device when empty',
+  error_entity: 'What has gone wrong, on the robot or its dock. Found on their devices when empty',
+  room_entity: 'Found on the same device when empty',
+  progress_entity: 'How far through the round it is, in %. Found on the same device when empty',
+  drying_entity: 'Time left drying the mop, found on the vacuum or its dock when empty',
   aspect_ratio: 'Width to height, like 16:9',
   title: 'The area name when empty',
   feature: 'A control beside the icon. Some only fit a wide widget and make it wide',
@@ -98,6 +114,32 @@ const EXTRAS: Record<Extra, Field[]> = {
   confirm: [],
   battery_entity: [
     { name: 'battery_entity', selector: { entity: { filter: { domain: 'sensor', device_class: 'battery' } } } },
+  ],
+  main_tap: [
+    {
+      name: 'main_tap',
+      selector: {
+        select: {
+          mode: 'dropdown',
+          options: [
+            { value: 'start-pause', label: 'Starts it, and pauses it while it cleans' },
+            { value: 'clean-dock', label: 'Starts a full clean, and sends it home while it is out' },
+          ],
+        },
+      },
+    },
+  ],
+  // Folded away, since they are found on their own on most vacuums.
+  round: [
+    {
+      name: 'round',
+      type: 'expandable',
+      flatten: true,
+      schema: ['status_entity', 'error_entity', 'room_entity', 'progress_entity', 'drying_entity'].map(name => ({
+        name,
+        selector: { entity: { filter: { domain: name === 'room_entity' ? ['sensor', 'select'] : 'sensor' } } },
+      })),
+    },
   ],
   tap_behavior: [
     {
@@ -259,6 +301,7 @@ export function tileForm(domains: string[] | 'any', extras: Extra[] = [], panel 
       schema: [
         { name: 'tap_action', selector: { ui_action: {} } },
         { name: 'hold_action', selector: { ui_action: {} } },
+        { name: 'double_tap_action', selector: { ui_action: {} } },
         ...(extras.includes('confirm') ? [{ name: 'confirm', selector: { boolean: {} } }] : []),
         { name: 'haptic', selector: { boolean: {} } },
       ],

@@ -57,24 +57,28 @@ size: small
 
 ## Options every tile takes
 
-| Key            | Default             | Description                                                                                          |
-| -------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `entity`       |                     | The entity, required on every tile but the title                                                     |
-| `name`         | its friendly name   | The name on the tile                                                                                 |
-| `icon`         | one for its domain  | A Phosphor icon as `ph:<name>`, see below, or any icon Home Assistant knows, such as `mdi:lightbulb` |
-| `color`        | the domain's accent | Any CSS color, for the icon while the tile is on                                                     |
-| `state_text`   |                     | Replaces the line under the name                                                                     |
-| `size`         | `small`             | `small` is half of a section's width, `wide` is all of it                                            |
-| `area`         | the entity's area   | The area the tile belongs to for the room filter, as its id or its name                              |
-| `never_hide`   | `false`             | Keeps the tile showing whatever room is in view, see [Room filtering](#room-filtering)               |
-| `room_filter`  | `hide`              | How the tile follows the room in view, see [Room filtering](#room-filtering)                         |
-| `tap_action`   |                     | Replaces what a tap does, in the format Home Assistant's own cards use                               |
-| `hold_action`  | `more-info`         | Replaces what a long press does                                                                      |
-| `haptic`       | `true`              | `false` turns off the short vibration the companion app gives on a tap                               |
-| `confirm`      | `false`             | On a toggle or a button, acts only on a second tap, so a stray one does nothing                      |
-| `grid_options` |                     | Home Assistant's own, to give the tile a size of your own in the section grid                        |
+| Key                 | Default             | Description                                                                                                                        |
+| ------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `entity`            |                     | The entity, required on every tile but the title                                                                                   |
+| `name`              | its friendly name   | The name on the tile                                                                                                               |
+| `icon`              | one for its domain  | A Phosphor icon as `ph:<name>`, see below, or any icon Home Assistant knows, such as `mdi:lightbulb`                               |
+| `color`             | the domain's accent | Any CSS color, for the icon while the tile is on                                                                                   |
+| `state_text`        |                     | Replaces the line under the name                                                                                                   |
+| `size`              | `small`             | `small` is half of a section's width, `wide` is all of it                                                                          |
+| `area`              | the entity's area   | The area the tile belongs to for the room filter, as its id or its name                                                            |
+| `never_hide`        | `false`             | Keeps the tile showing whatever room is in view, see [Room filtering](#room-filtering)                                             |
+| `room_filter`       | `hide`              | How the tile follows the room in view, see [Room filtering](#room-filtering)                                                       |
+| `tap_action`        |                     | Replaces what a tap does, in the format Home Assistant's own cards use                                                             |
+| `hold_action`       | `more-info`         | Replaces what a long press does                                                                                                    |
+| `double_tap_action` |                     | What two quick taps do. With one set, a single tap waits a quarter of a second for the second                                      |
+| `language`          | the profile's       | The language the widgets speak, `en`, `de`, `fr`, `nl`, `it`, `es`, `pl`, `sv`, `cs` or `pt`, for every Diorama widget on the page |
+| `haptic`            | `true`              | `false` turns off the short vibration the companion app gives on a tap                                                             |
+| `confirm`           | `false`             | On a toggle, button, cover, vacuum, lock or media player, acts only on a second tap                                                |
+| `grid_options`      |                     | Home Assistant's own, to give the tile a size of your own in the section grid                                                      |
 
-`tap_action` and `hold_action` take `action` as one of `toggle`, `more-info`, `navigate` with `navigation_path`, `url` with `url_path`, `perform-action` with `perform_action`, `data` and `target`, or `none`. Add `confirmation: true` to ask first.
+`tap_action`, `hold_action` and `double_tap_action` take `action` as one of `toggle`, `more-info`, `navigate` with `navigation_path`, `url` with `url_path`, `perform-action` with `perform_action`, `data` and `target`, or `none`. Add `confirmation: true` to ask first. The card editor sets all three under Interactions, so a tap can open a pop-up of your own with `navigate` and its path, in place of the more info dialog.
+
+The widgets speak the language of your Home Assistant profile when it is English, German, French, Dutch, Italian, Spanish, Polish, Swedish, Czech or Portuguese, and English otherwise. `language` on any Diorama card or widget sets it for all of them on the page. What Home Assistant words itself, like a sensor's state, stays in the profile's language. The card picker's names and the card editor are in English.
 
 ```yaml
 type: dio-button
@@ -107,11 +111,36 @@ The buttons are never greyed out, since many covers do not know where they are. 
 
 `dio-vacuum`
 
-| Key              | Description                                                                                                                             |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `battery_entity` | A sensor with the battery level, for a vacuum that does not report it. Without one, a battery sensor on the vacuum's own device is used |
+| Key               | Description                                                                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `battery_entity`  | A sensor with the battery level, for a vacuum that does not report it. Without one, a battery sensor on the vacuum's own device is used |
+| `status_entity`   | A sensor that says what it is doing in detail, like washing the mop or emptying the bin                                                 |
+| `error_entity`    | A sensor that says what has gone wrong, on the robot or its dock                                                                        |
+| `room_entity`     | A sensor or an option list that says the room it is in                                                                                  |
+| `progress_entity` | A sensor with how far through the round it is, in %                                                                                     |
+| `drying_entity`   | A sensor with how long the dock has left drying the mop                                                                                 |
+| `main_tap`        | What the tap on the tile does: `start-pause`, or `clean-dock` to start a full clean and send it home while it is out. See below         |
 
 The tile shows pause or start, stop, and back to the dock, each only when the vacuum supports it.
+
+A tap on the tile starts it, and pauses it while it cleans. With `main_tap: clean-dock` it starts a full clean instead, and sends it home while it is out on a round, cleaning or paused, as a click on the robot in the diorama does. A tile set to two taps does that unless `main_tap` says otherwise, since two taps are for starting and ending a round, so with `confirm: true` the robot's one tile is all it needs: what it is doing, a round started or ended in two taps, and pause, stop and dock as single presses in its corner. While it is out on a round, a two tap tile is lit, and the first tap cuts it back.
+
+The tile works on any robot vacuum with nothing set: the tap on the tile, the buttons in its corner, each only when the vacuum supports it, its state, and its battery when it has one. Past that it says as much as the vacuum does, and leaves out whatever it does not. The line under the name says what the robot is doing, in more detail than the vacuum itself when it says so: cleaning or mopping, going back to the dock, washing the mop, emptying the bin, drying the mop. Something gone wrong on the robot or its dock comes first, in its place. While it is out it adds the room it is in and how far through the round it is, as in Cleaning · Kitchen · 45%, and while it cleans that progress also fills the tile from the left. Resting, it says its battery, or how long the dock has left drying the mop, as in Drying the mop · 1 h 17 min. The progress keeps the last round's figure once it is back, so it only shows while it is out.
+
+Home Assistant has no common names for these, so the tile looks for them on the vacuum's own device and on its dock's: a device that hangs off it, one whose name starts with the vacuum's, like Saros 10R Dock, or one set up by the same integration entry when that entry has no other robot. It knows each by the name its integration gives it, which is the same in every language, or by how the entity's id ends, and failing both by an attribute of the vacuum. The detailed states the integrations use are worded the same whoever made the robot, and one it does not know is worded as Home Assistant words it, never as a bare key. The keys above name a sensor for any of them where it is not found, or is found wrong. What each integration gives on its own, from its source:
+
+| Integration   | Detailed status          | Error              | Room | Progress            | Mop drying                     |
+| ------------- | ------------------------ | ------------------ | ---- | ------------------- | ------------------------------ |
+| Roborock      | Yes                      | Robot and dock     | Yes  | Where it reports it | Time left, from the dock       |
+| Dreame (HACS) | Yes                      | Yes                | Yes  | Yes                 | Time left, with a washing base |
+| Ecovacs       | What the station does    | No, it is a number | No   | No                  | As the station's state         |
+| Xiaomi Miio   | From the vacuum's status | While in error     | No   | No                  | No                             |
+| Tapo          | No                       | Yes                | No   | Once enabled        | No                             |
+| SwitchBot     | No                       | No                 | No   | No                  | No                             |
+| iRobot Roomba | Yes                      | While in error     | No   | No                  | No                             |
+| Matter        | Its operational state    | Yes                | No   | No                  | No                             |
+
+Tapo's progress sensor is turned off in Home Assistant at first. Ecovacs says its error as a number, so it only shows when the sensor also says it in words. Any other integration fills what it can the same way, when its names or its ids follow these.
 
 `feature`, on any tile, is the id of the control under its name, as the card editor and the card picker set it.
 
@@ -164,7 +193,7 @@ background:
   dark: ocean
 ```
 
-The tiles fill themselves from the plan. Each room gets a heading with its name, then a tile for each device placed in it, in the order the plan lists them. Each device gets the tile made for its domain, a calendar the calendar card, a to-do list the to-do card, and `dio-entity` when none is. Covers, vacuums, thermostats and media players are wide. The icon comes from the piece the device stands behind, so a pendant lamp shows `ph:lamp-pendant`, and a projector screen's tile is inverted. With the whole home in view every room shows, and with a room in view only that room does. When the room in view changes, the tiles fade out and the next ones fade in. While every tile is hidden the panel reads Nothing to control here.
+The tiles fill themselves from the plan. Each room gets a heading with its name, then a tile for each device placed in it, in the order the plan lists them. Each device gets the tile made for its domain, a calendar the calendar card, a to-do list the to-do card, and `dio-entity` when none is. Covers, vacuums, thermostats and media players are wide. The icon comes from the piece the device stands behind, so a pendant lamp shows `ph:lamp-pendant`, and a projector screen's tile is inverted. With the whole home in view every room shows, and with a room in view only that room does. A tap on a room's heading flies the diorama to that room, as a tap on its floor does, and a second tap goes back to the whole home. When the room in view changes, the tiles fade out and the next ones fade in. While every tile is hidden the panel reads Nothing to control here.
 
 Entities with no piece on the plan, like a scene, a sensor, a thermostat or a media player, can join a room's tiles too. Under the side panel switch in the card's settings, **Edit widgets** opens a page with the panel as it will look: the home's section, then each room, its name as a big heading that can be typed over to rename it, with arrows across from it that move the room up or down the panel, never above the home's section, its tiles laid out as the panel shows them, on the same twelve columns, and an Add entity button under them. Back returns to the settings. In YAML the rooms' order is the card's `room_order`, a list of room ids, and a room it leaves out follows the rest in the plan's order. An entity can be in one place only, so the picker leaves out every entity the plan or another room already has. They get the same tiles as the devices on the plan. In YAML they are the room's `entities`. An entity added this way has a cross in its tile's top right corner that takes it out again. A device on the plan has an eye there instead, which hides its tile from the panel. It leaves the grid for a row of its own above Add entity, whose eye puts it back. In YAML the hidden ones are the room's `hidden`, a list of entity ids.
 
@@ -240,6 +269,8 @@ home:
 ```
 
 With `confirm: true`, a toggle or a button acts only on a second tap, as a lock opens the door, with no green or red. On a tile that is off, the first tap lights half of it, which runs back to nothing over four seconds, and a second tap before then lights it all and turns it on or runs it. On a toggle that is on, the first tap cuts the lit part back to half, which grows back to all of it over four seconds, and a second tap turns it off. A toggle set to two taps has no slider or other control, only on and off. A media player that can be turned on and off, like a TV, can be a toggle too, but only set to two taps, so it is never turned off by mistake, and it is on whatever it is doing. In the card picker it is Diorama Toggle - Double Tap, or Diorama Button - Double Tap, and in the list of every card Diorama Double Tap Toggle or Diorama Double Tap Button, as in the widget picker.
+
+A cover, a vacuum, a lock and a media player take `confirm: true` too, the same way: the tap on the tile itself waits for a second one, and says what it will do under the name, like Tap again to clean. The buttons in their corner, a vacuum's dock or a blind's up and down, still act on one press, since a stray tap seldom lands on something that small. A media player keeps its buttons and loses any volume along the bottom. When a device is set to Requires two taps in the diorama editor, the widget the side panel makes for it comes with `confirm: true` on its own, where the widget takes it. A card picked for it by hand keeps only what it says.
 
 A scene or a script runs on a tap. An automation is a toggle that turns the automation itself on or off, so to run one from a tile, put its actions in a script. A light group made with Home Assistant's Group helper is a light, so its tile has brightness and color. While it is on, its toggle tile says how many of its lights are on, like 3 on, and its dial says it under the brightness. For a plain on and off over many lights, make a template switch instead, like the demo's All lights: on while any light is, and a tap turns them all off, or all on when every one is off. A scene in Home Assistant has no on or off, so for one that shows whether it is in place and undoes itself, make a template switch: its state says when the scene is on, `turn_on` sets it up and `turn_off` undoes what should be undone. The demo's Projector scene is on while the projector screen is down, turns off the bedroom lights and brings the screen down when turned on, and only rolls the screen up when turned off.
 

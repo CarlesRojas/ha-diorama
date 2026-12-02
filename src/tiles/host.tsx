@@ -1,4 +1,5 @@
 import { entityArea } from '#/devices/catalog.ts'
+import { askLanguage } from '#/tiles/i18n.ts'
 import { addStyles, injectProperties, ReactHost } from '#/host.tsx'
 import { onRoomFilter, roomFilter } from '#/lib/roomFilter.ts'
 import type { ActionConfig } from '#/tiles/actions.ts'
@@ -38,9 +39,16 @@ export type TileConfig = {
   never_hide?: boolean
   tap_action?: ActionConfig
   hold_action?: ActionConfig
+  // The language the widgets speak, en, de, fr, nl, it, es, pl, sv, cs or pt, in place of the one of
+  // the profile, for every widget on the page. See i18n.ts.
+  language?: string
+  // What two quick taps do. With one set, a single tap waits a moment for
+  // the second.
+  double_tap_action?: ActionConfig
   haptic?: boolean
-  // Acts only on a second tap, so a stray one never does. Only buttons and
-  // tiles that turn on and off read it.
+  // Acts only on a second tap, so a stray one never does. Read by toggles,
+  // buttons, covers, vacuums, locks and media players, on the tap on the
+  // tile itself.
   confirm?: boolean
   grid_options?: GridOptions
 }
@@ -153,6 +161,7 @@ export abstract class TileHost<C extends TileConfig> extends ReactHost<C> {
       throw new Error('size must be small, wide or large')
     if (config.room_filter && !['hide', 'show', 'room', 'home'].includes(config.room_filter))
       throw new Error('room_filter must be hide, show, room or home')
+    askLanguage(config.language)
     this._config = config
     this.forgetReads()
     this.applyFilter()

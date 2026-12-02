@@ -4,6 +4,7 @@ import { useNow } from '#/tiles/history.ts'
 import { Panel } from '#/tiles/Panel.tsx'
 import type { HomeAssistant } from '#/types.ts'
 import { useEffect, useState, type CSSProperties } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 export type CalendarConfig = TileConfig & {
   // More calendars shown with the first one, each in its own color.
@@ -92,8 +93,8 @@ export default function Calendar({ env, config }: { env: TileEnv; config: Calend
 
   const today = startOfDay(now).getTime()
   const dayName = (day: number) => {
-    if (day === today) return 'Today'
-    if (day === today + DAY_MS) return 'Tomorrow'
+    if (day === today) return t('Today')
+    if (day === today + DAY_MS) return t('Tomorrow')
     return new Date(day).toLocaleDateString(language, { weekday: 'long', day: 'numeric', month: 'short' })
   }
   // An event that lasts days shows on each of them from today on.
@@ -108,19 +109,21 @@ export default function Calendar({ env, config }: { env: TileEnv; config: Calend
 
   const next = coming[0]
   const state = !events
-    ? 'Loading'
+    ? t('Loading')
     : !next
       ? days === 1
-        ? 'Nothing more today'
-        : `Nothing in the next ${days} days`
+        ? t('Nothing more today')
+        : t('Nothing in the next {count} days', { count: days })
       : next.start.getTime() <= now
-        ? `Now: ${next.title}`
-        : `Next: ${next.title}${next.allDay ? '' : `, ${time(next.start)}`}`
+        ? t('Now: {title}', { title: next.title })
+        : next.allDay
+          ? t('Next: {title}', { title: next.title })
+          : t('Next: {title}, {time}', { title: next.title, time: time(next.start) })
 
   return (
     <Panel env={env} config={config} entity={entity} state={state} accent={COLORS[0]} className="dio-calendar">
       <div className="dio-agenda" role="list">
-        {events && coming.length === 0 && <div className="dio-agenda-empty">No events</div>}
+        {events && coming.length === 0 && <div className="dio-agenda-empty">{t('No events')}</div>}
         {[...byDay].map(([day, list]) => (
           <section key={day} className="dio-agenda-section" aria-label={dayName(day)}>
             <div className="dio-agenda-day" data-today={day === today || undefined}>
@@ -153,7 +156,7 @@ export default function Calendar({ env, config }: { env: TileEnv; config: Calend
                 >
                   <div className="dio-agenda-title">{event.title}</div>
                   <div className="dio-agenda-time">
-                    {`${time(event.start)} to ${time(event.end)}`}
+                    {t('{start} to {end}', { start: time(event.start), end: time(event.end) })}
                     {event.location && ` · ${event.location}`}
                   </div>
                 </div>

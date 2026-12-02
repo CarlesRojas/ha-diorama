@@ -245,7 +245,7 @@ const CARDS: Card[] = [
   },
   {
     type: 'dio-cover',
-    element: entityCard<CoverConfig>(COVER_DOMAINS, Cover, ['invert'], true),
+    element: entityCard<CoverConfig>(COVER_DOMAINS, Cover, ['invert', 'confirm'], true),
     wide: true,
     domains: COVER_DOMAINS,
     name: 'Diorama Cover',
@@ -255,7 +255,7 @@ const CARDS: Card[] = [
   },
   {
     type: 'dio-vacuum',
-    element: entityCard<VacuumConfig>(VACUUM_DOMAINS, Vacuum, ['battery_entity'], true),
+    element: entityCard<VacuumConfig>(VACUUM_DOMAINS, Vacuum, ['battery_entity', 'main_tap', 'round', 'confirm'], true),
     wide: true,
     domains: VACUUM_DOMAINS,
     name: 'Diorama Vacuum',
@@ -282,7 +282,7 @@ const CARDS: Card[] = [
   },
   {
     type: 'dio-media',
-    element: entityCard(MEDIA_DOMAINS, Media, [], true),
+    element: entityCard(MEDIA_DOMAINS, Media, ['confirm'], true),
     wide: true,
     domains: MEDIA_DOMAINS,
     name: 'Diorama Media Player',
@@ -292,7 +292,7 @@ const CARDS: Card[] = [
   },
   {
     type: 'dio-lock',
-    element: entityCard(LOCK_DOMAINS, Lock),
+    element: entityCard(LOCK_DOMAINS, Lock, ['confirm']),
     name: 'Diorama Lock',
     description: 'Lock widget',
     domains: LOCK_DOMAINS,

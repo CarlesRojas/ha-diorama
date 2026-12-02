@@ -13,6 +13,7 @@ import {
   TogglePill,
   type FeatureProps,
 } from '#/tiles/features/parts.tsx'
+import { t } from '#/tiles/i18n.ts'
 
 // The features of a cover, a valve and a fan.
 
@@ -46,11 +47,15 @@ export function OpenClose({ env, config, entity }: FeatureProps) {
   const domain = domainOf(entity)
   const invert = (config as { invert?: boolean }).invert === true
   const run = (verb: string) => () => callService(env.hass, service(domain, verb), { entity_id: entity.entity_id })
+  // A bare Open is also the word for the state, which other languages say
+  // differently, so the buttons name what they open.
+  const opens = domain === 'valve' ? t('Open the valve') : t('Open the cover')
+  const closes = domain === 'valve' ? t('Close the valve') : t('Close the cover')
   return (
-    <Group label={domain === 'valve' ? 'Valve' : 'Cover'}>
-      <Control icon="ph:caret-up" label={invert ? 'Close' : 'Open'} onPress={run(invert ? 'close' : 'open')} />
-      {supports(entity, STOP) && <Control icon="ph:stop" label="Stop" onPress={run('stop')} />}
-      <Control icon="ph:caret-down" label={invert ? 'Open' : 'Close'} onPress={run(invert ? 'open' : 'close')} />
+    <Group label={domain === 'valve' ? t('Valve') : t('Cover')}>
+      <Control icon="ph:caret-up" label={invert ? closes : opens} onPress={run(invert ? 'close' : 'open')} />
+      {supports(entity, STOP) && <Control icon="ph:stop" label={t('Stop')} onPress={run('stop')} />}
+      <Control icon="ph:caret-down" label={invert ? opens : closes} onPress={run(invert ? 'open' : 'close')} />
     </Group>
   )
 }
@@ -59,10 +64,10 @@ export function OpenClose({ env, config, entity }: FeatureProps) {
 export function Tilt({ env, entity }: FeatureProps) {
   const run = (verb: string) => () => callService(env.hass, `cover.${verb}`, { entity_id: entity.entity_id })
   return (
-    <Group label="Tilt">
-      <Control icon="ph:arrow-line-up" label="Open the slats" onPress={run('open_cover_tilt')} />
-      {supports(entity, STOP_TILT) && <Control icon="ph:stop" label="Stop" onPress={run('stop_cover_tilt')} />}
-      <Control icon="ph:arrow-line-down" label="Close the slats" onPress={run('close_cover_tilt')} />
+    <Group label={t('Tilt')}>
+      <Control icon="ph:arrow-line-up" label={t('Open the slats')} onPress={run('open_cover_tilt')} />
+      {supports(entity, STOP_TILT) && <Control icon="ph:stop" label={t('Stop')} onPress={run('stop_cover_tilt')} />}
+      <Control icon="ph:arrow-line-down" label={t('Close the slats')} onPress={run('close_cover_tilt')} />
     </Group>
   )
 }
@@ -82,14 +87,16 @@ export function Favorites({ env, config, entity, tilt }: FeatureProps & { tilt?:
           position,
         })
   return (
-    <div className="dio-group" role="radiogroup" aria-label={tilt ? 'Favorite tilts' : 'Favorite positions'}>
+    <div className="dio-group" role="radiogroup" aria-label={tilt ? t('Favorite tilts') : t('Favorite positions')}>
       {favorites.map(position => (
         <Pill
           key={position}
           label={percent(position)}
           checked={now === position}
           onPress={go(position)}
-          ariaLabel={`${tilt ? 'Tilt' : 'Position'} ${position}%`}
+          ariaLabel={
+            tilt ? t('Tilt {value}', { value: `${position}%` }) : t('Position {value}', { value: `${position}%` })
+          }
         />
       ))}
     </div>
@@ -101,7 +108,7 @@ export function FanPreset({ env, entity }: FeatureProps) {
   return (
     <MenuPill
       icon="ph:sliders-horizontal"
-      label="Preset"
+      label={t('Preset')}
       options={listOf(entity, 'preset_modes')}
       current={preset}
       word={option => optionWord(env.hass, entity, option, 'preset_mode')}
@@ -118,10 +125,10 @@ export function FanDirection({ env, entity }: FeatureProps) {
     entity.attributes.direction !== direction &&
     callService(env.hass, 'fan.set_direction', { entity_id: entity.entity_id, direction })
   return (
-    <Group label="Direction" radio>
+    <Group label={t('Direction')} radio>
       <Control
         icon="ph:arrow-clockwise"
-        label="Forward"
+        label={t('Forward')}
         role="radio"
         checked={entity.attributes.direction === 'forward'}
         className="dio-mode"
@@ -129,7 +136,7 @@ export function FanDirection({ env, entity }: FeatureProps) {
       />
       <Control
         icon="ph:arrow-counter-clockwise"
-        label="Reverse"
+        label={t('Reverse')}
         role="radio"
         checked={entity.attributes.direction === 'reverse'}
         className="dio-mode"
@@ -160,8 +167,10 @@ const SPEED_ICONS = ['cell-signal-low', 'cell-signal-medium', 'cell-signal-high'
 
 // What a speed is called, by its place among the fan's speeds or, for a
 // fan with many, by its percent.
-const speedWord = (speed: number, count: number) =>
-  speed === 0 ? 'Off' : (SPEED_WORDS[count]?.[speed - 1] ?? percent(Math.round((speed * 100) / count)))
+const speedWord = (speed: number, count: number) => {
+  const word = SPEED_WORDS[count]?.[speed - 1]
+  return speed === 0 ? t('Off') : word ? t(word) : percent(Math.round((speed * 100) / count))
+}
 
 // Sets the fan to a speed, or turns it off for 0.
 const setSpeed = (env: FeatureProps['env'], entity: EntityState, speed: number, count: number) =>
@@ -179,7 +188,7 @@ export function FanSpeeds({ env, entity }: FeatureProps) {
   const current = speedOf(entity, count)
   const speeds = Array.from({ length: count + 1 }, (_, speed) => speed)
   return (
-    <Group label="Speed" radio>
+    <Group label={t('Speed')} radio>
       {speeds.map(speed => (
         <Control
           key={speed}
@@ -206,7 +215,7 @@ export function FanSpeedMenu({ env, entity }: FeatureProps) {
   return (
     <MenuPill
       icon="ph:fan"
-      label="Speed"
+      label={t('Speed')}
       options={options}
       current={String(speedOf(entity, count))}
       word={option => speedWord(Number(option), count)}
@@ -220,7 +229,7 @@ export function FanOscillate({ env, entity }: FeatureProps) {
   return (
     <TogglePill
       icon="ph:arrows-left-right"
-      label="Oscillate"
+      label={t('Oscillate')}
       on={oscillating}
       onToggle={() =>
         callService(env.hass, 'fan.oscillate', { entity_id: entity.entity_id, oscillating: !oscillating })

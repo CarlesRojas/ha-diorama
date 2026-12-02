@@ -34,7 +34,8 @@ import {
   AlertDialogTitle,
 } from '#/components/ui/alert-dialog.tsx'
 import { cn } from '#/lib/utils.ts'
-import { deviceSignals, levelChannels } from '#/signals.ts'
+import { clickAction, deviceSignals, levelChannels } from '#/signals.ts'
+import { CONFIRM_MS } from '#/tiles/twice.ts'
 import { EDITOR_BOUND_COLOR, EDITOR_TINT_COLOR, LIGHT_GLOW_COLOR, ROOM_COLORS } from '#/theme.ts'
 import { colorWell, deleteButton, field, group, groupTitle, iconButton, note, plainButton, row } from '#/editor/look.ts'
 import type { DecorationConfig, DeviceConfig, HomeAssistant, ModelConfig, RoomConfig } from '#/types.ts'
@@ -70,6 +71,7 @@ type Props = {
   onRemove: (id: string) => void
   onBind: (id: string, entityId: string | null) => void
   onDeviceLevels: (entityId: string, levels: Record<string, string>) => void
+  onUpdateDevice: (entityId: string, patch: Partial<DeviceConfig>) => void
   onStandOn: (id: string, level: { on: string | null; floor: boolean }) => void
   // Moves a piece onto a top in its room, wherever it is now.
   onPutOn: (id: string, supportId: string) => void
@@ -152,6 +154,7 @@ export default function DecorationPanel({
   onRemove,
   onBind,
   onDeviceLevels,
+  onUpdateDevice,
   onStandOn,
   onPutOn,
   onPointTop,
@@ -847,6 +850,26 @@ export default function DecorationPanel({
                       ? "Clicking this item in 3D opens the device's own dialog in Home Assistant, and never switches it."
                       : "Clicking this item in 3D acts on the device. Right click it, or hold it on a touch screen, for the device's own dialog in Home Assistant, where brightness, color and the rest live."}
                   </p>
+                  {/* Saved on the device, so it holds for every piece it
+                      drives and for its tile in the side panel. */}
+                  {clickAction(boundDevice.entity_id, 'off') && (
+                    <>
+                      <label className={cn(row, 'grid-cols-[1fr_auto]')}>
+                        Requires two taps
+                        <Switch
+                          checked={!!boundDevice.confirm}
+                          accent={accent}
+                          label="Requires two taps"
+                          onChange={on => onUpdateDevice(boundDevice.entity_id, { confirm: on || undefined })}
+                        />
+                      </label>
+                      <p className={note}>
+                        {boundDevice.confirm
+                          ? `A click on any piece this device drives only acts on a second one within ${CONFIRM_MS / 1000} seconds, and its widget in the side panel takes two taps too, so a stray one never sets it off.`
+                          : 'For a device a stray tap should never set off, like a garage door or a robot vacuum.'}
+                      </p>
+                    </>
+                  )}
                 </>
               )}
             </>

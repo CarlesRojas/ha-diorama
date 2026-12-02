@@ -9,6 +9,25 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Added
+
+- An item bound to a device can be set to Requires two taps, so a click on it in 3D, and a tap on its widget in the side panel, only acts on a second one within four seconds, with a small Tap again note over the item while it waits. Covers, robot vacuums, locks and media players can now take two taps on their widgets as well.
+- The robot vacuum widget says what the robot is doing in detail, like washing or drying the mop, what has gone wrong on the robot or its dock, the room it is in and how far through the round it is, with that progress filling the widget while it cleans, whenever the vacuum reports them. Set to two taps, or to it with Tap on the tile, the widget starts a full clean, or sends the robot home while it is out, instead of pausing it.
+
+- A mini PC for the desk, like a Mac mini or an Intel NUC, in three styles, whose power light comes on with its device.
+- A Space between floors setting spreads the floors apart in the all floors view, so what is on each one is easier to see and tap.
+- Widgets can take a double tap action of their own, next to the tap and hold actions.
+- The widgets speak German, French, Dutch, Italian, Spanish, Polish, Swedish, Czech and Portuguese as well as English, following the language of your Home Assistant profile, or the one set with `language`.
+- A tap on a room's name in the side panel flies the 3D view to that room, and a second tap goes back to the whole home.
+
+### Changed
+
+- A click on a paused robot vacuum in 3D sends it home, as it does while it cleans, instead of carrying on with the round.
+
+### Fixed
+
+- Helpers like toggles, numbers and option lists, scenes and scripts can now be bound to an item, including helpers set up in YAML.
+
 ## [1.11.1] - 2026-11-17
 
 ### Changed

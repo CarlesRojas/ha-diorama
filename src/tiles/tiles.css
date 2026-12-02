@@ -895,6 +895,25 @@
   opacity: var(--_title-opacity);
 }
 
+/* The heading of a room of the diorama, which flies there on a tap. */
+.dio-title-button {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 150ms ease;
+}
+
+.dio-title-button:active {
+  opacity: 0.6;
+}
+
 /* The option menu of the select tile, in the top layer over the dashboard. */
 .dio-menu {
   position: fixed;

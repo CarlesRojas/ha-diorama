@@ -53,8 +53,10 @@ export function useArmed(off: boolean, turn: (() => void) | null) {
 // is off lights half of it, which runs back to nothing over the time the
 // second tap has. On what is on, it cuts the lit part back to half, which
 // grows back to all of it. The second tap lights it all, or none of it,
-// and sends. `lit` goes on the lit copy.
-export function useConfirm(on: boolean, onConfirm: () => void) {
+// and sends. `lit` goes on the lit copy. `level` is how much of it is lit
+// while it is on, all of it unless it fills as far as something goes, like
+// a vacuum's round: the first tap then cuts it back to half of that.
+export function useConfirm(on: boolean, onConfirm: () => void, level = 100) {
   // Whether the first tap is waiting for the second.
   const [waiting, setWaiting] = useState(false)
   // What the second tap sent it to, until Home Assistant says it is.
@@ -80,22 +82,22 @@ export function useConfirm(on: boolean, onConfirm: () => void) {
     const box = lit.current
     if (!box) return
     const clip = (part: number) => (box.style.clipPath = `inset(0 ${100 - part}% 0 0)`)
-    if (!waiting) return void clip(shown ? 100 : 0)
-    const from = on ? 100 : 0
+    if (!waiting) return void clip(shown ? (goal === null ? level : 100) : 0)
+    const from = on ? level : 0
     const start = performance.now()
     let frame = 0
     const tick = (now: number) => {
       const elapsed = now - start
       const done = elapsed / CONFIRM_MS
       if (done >= 1) return setWaiting(false)
-      const run = on ? CONFIRM_FILL + (100 - CONFIRM_FILL) * done : CONFIRM_FILL * (1 - done)
+      const run = on ? (level * (CONFIRM_FILL + (100 - CONFIRM_FILL) * done)) / 100 : CONFIRM_FILL * (1 - done)
       const ease = 1 - (1 - Math.min(1, elapsed / EASE_MS)) ** 3
       clip(from + (run - from) * ease)
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [waiting, on, shown])
+  }, [waiting, on, shown, goal, level])
   const tap = () => {
     if (goal !== null) return
     if (!waiting) return setWaiting(true)

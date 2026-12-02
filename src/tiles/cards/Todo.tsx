@@ -8,6 +8,7 @@ import { supports } from '#/tiles/features/parts.tsx'
 import { Panel } from '#/tiles/Panel.tsx'
 import type { HomeAssistant } from '#/types.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Item = { uid: string; summary: string; status: 'needs_action' | 'completed'; due?: string }
 
@@ -132,7 +133,7 @@ export default function Todo({ env, config }: { env: TileEnv; config: TileConfig
       env={env}
       config={config}
       entity={entity}
-      state={!items ? 'Loading' : open.length === 0 ? 'All done' : `${open.length} to do`}
+      state={!items ? t('Loading') : open.length === 0 ? t('All done') : t('{count} to do', { count: open.length })}
       accent={ACCENT}
       className="dio-todo"
       controls={
@@ -141,7 +142,7 @@ export default function Todo({ env, config }: { env: TileEnv; config: TileConfig
             {done.length > 0 && supports(entity, DELETE) && (
               <Control
                 icon="ph:broom"
-                label="Clear done"
+                label={t('Clear done')}
                 onPress={() => callService(env.hass, 'todo.remove_completed_items', target)}
               />
             )}
@@ -152,8 +153,8 @@ export default function Todo({ env, config }: { env: TileEnv; config: TileConfig
                     {...insideTile}
                     className="dio-todo-field"
                     value={draft}
-                    placeholder="Add an item"
-                    aria-label="Add an item"
+                    placeholder={t('Add an item')}
+                    aria-label={t('Add an item')}
                     enterKeyHint="done"
                     autoFocus
                     onClick={e => e.stopPropagation()}
@@ -171,8 +172,8 @@ export default function Todo({ env, config }: { env: TileEnv; config: TileConfig
                 )}
                 <button
                   type="button"
-                  aria-label={ready ? 'Add' : 'Add an item'}
-                  title={ready ? 'Add' : 'Add an item'}
+                  aria-label={ready ? t('Add') : t('Add an item')}
+                  title={ready ? t('Add') : t('Add an item')}
                   className={cn('dio-control dio-todo-plus', ready && 'dio-todo-ready')}
                   // Pressed while the field is open, it keeps the field
                   // focused, so the field does not close and open again.
@@ -201,7 +202,7 @@ export default function Todo({ env, config }: { env: TileEnv; config: TileConfig
         {done.length > 0 && (
           <>
             <div className="dio-todo-head">
-              <span>Done</span>
+              <span>{t('Done')}</span>
             </div>
             <ul className="dio-todo-list">{done.map(row)}</ul>
           </>

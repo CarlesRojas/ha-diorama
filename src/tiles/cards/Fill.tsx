@@ -16,6 +16,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = {
   env: TileEnv
@@ -109,7 +110,7 @@ export function FillTile({
   accent,
   glow,
   on = entity.state === 'on',
-  format = v => (v === 0 ? 'Off' : `${v}%`),
+  format = v => (v === 0 ? t('Off') : `${v}%`),
   onTap,
   onSend,
   from = 'left',
@@ -427,7 +428,9 @@ export function PositionTile({
       value={value}
       on={tilt ? value > 0 : open}
       accent="var(--_accent-cover)"
-      format={v => (tilt ? `Tilt ${v}%` : v === 0 ? 'Closed' : v === 100 ? 'Open' : `${v}%`)}
+      format={v =>
+        tilt ? t('Tilt {value}', { value: `${v}%` }) : v === 0 ? t('Closed') : v === 100 ? t('Open') : `${v}%`
+      }
       travels={{ moving: entity.state === 'opening' || entity.state === 'closing' }}
       onTap={() => callService(env.hass, `${domain}.toggle`, target)}
       onSend={v =>

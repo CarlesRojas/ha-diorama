@@ -13,6 +13,7 @@ import {
 import { kelvinToRgb } from '#/signals.ts'
 import type { EntityState } from '#/types.ts'
 import type { CSSProperties } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 // The features of a light, and the switch any on and off entity can have.
 
@@ -43,7 +44,7 @@ export function ColorTemp({ env, entity, onPreview }: FeatureProps) {
   const format = kelvinText
   return (
     <SlimSlider
-      label="Color temperature"
+      label={t('Color temperature')}
       value={kelvin}
       min={min}
       max={max}
@@ -73,7 +74,7 @@ const NAMES: [number, string][] = [
 ]
 
 // The name of the hue a light shines in, for its tile.
-export const hueText = (hue: number) => NAMES.find(([upTo]) => hue <= upTo)?.[1] ?? 'Red'
+export const hueText = (hue: number) => t(NAMES.find(([upTo]) => hue <= upTo)?.[1] ?? 'Red')
 
 // What a light's white or color reads on its tile, while it shines in it.
 export const tempState = (entity: EntityState) => {
@@ -116,7 +117,7 @@ export function Hue({ env, entity, onPreview }: FeatureProps) {
   const format = hueText
   return (
     <SlimSlider
-      label="Color"
+      label={t('Color')}
       value={hue}
       min={0}
       max={360}
@@ -147,14 +148,14 @@ export function ColorFavorites({ env, entity }: FeatureProps) {
         ['Blue', 220],
         ['Purple', 280],
       ].map(([label, h]) => ({
-        label: label as string,
+        label: t(label as string),
         color: soft(h as number),
         data: { hs_color: [h, 100] },
       }))
     : []
   const swatches = [...whites, ...hues].slice(0, 7)
   return (
-    <div className="dio-swatches" role="group" aria-label="Favorite colors">
+    <div className="dio-swatches" role="group" aria-label={t('Favorite colors')}>
       {swatches.map(swatch => (
         <button
           key={swatch.label}
@@ -176,7 +177,7 @@ export function Effect({ env, entity }: FeatureProps) {
   return (
     <MenuPill
       icon="ph:magic-wand"
-      label="Effect"
+      label={t('Effect')}
       options={listOf(entity, 'effect_list')}
       current={effect}
       word={option => optionWord(env.hass, entity, option, 'effect')}

@@ -20,6 +20,7 @@ import {
 } from '#/lib/floors.ts'
 import { cardKey, keepFloor, keepRoom, lastFloor, lastRoom } from '#/lib/lastRoom.ts'
 import { usePreviewRoom } from '#/lib/previewRoom.ts'
+import { onShowRoom } from '#/lib/showRoom.ts'
 import { useRoomFilter } from '#/lib/roomFilter.ts'
 import { thisScreen } from '#/lib/screen.ts'
 import { FpsBadge, type FpsTicks } from '#/scene/FpsMeter.tsx'
@@ -175,6 +176,27 @@ export default function Card({ hass, config, panel = false, preview = false }: P
     touched()
     goHome()
   })
+  // A tap on a room's heading in the side panel flies there, or back to the
+  // whole home while it is in view, as a tap on its floor does. A room on
+  // another floor takes the card to that floor first. Rooms of other cards
+  // are left to them.
+  const fromPanel = (id: string) => {
+    const room = config.rooms?.find(r => r.id === id)
+    if (!room) return
+    touched()
+    if (id === focused) return goHome()
+    const there = floors.length > 1 ? floorOf(room, floors) : floor
+    if (there && there !== floor) return goFloor(there, id)
+    const view = viewOf(id)
+    if (!view || !camera.current) return
+    setFocus(id)
+    camera.current.flyTo(view)
+  }
+  const panelAsk = useRef(fromPanel)
+  useEffect(() => {
+    panelAsk.current = fromPanel
+  })
+  useEffect(() => (preview ? undefined : onShowRoom(id => panelAsk.current(id))), [preview])
   const showRoom = (asked: string, through?: string[]) => {
     // A press on a door or a window in the wall of the focused room goes
     // through it, to the room on its other side, when that one has a view.

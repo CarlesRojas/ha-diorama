@@ -19,6 +19,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 const OFF = ['off', 'standby', 'unavailable', 'unknown']
 // The colors of the light behind a card that plays from an app it does
@@ -321,17 +322,17 @@ export default function MediaControl({
   }
   // While it waits for the second tap, and once that is sent until it is on.
   const waking = confirm.waiting
-    ? 'Tap again to turn on'
+    ? t('Tap again to turn on')
     : confirm.step === 2 || leaving || going === 'on'
-      ? 'Turning on'
+      ? t('Turning on')
       : going === 'off'
-        ? 'Turning off'
+        ? t('Turning off')
         : null
   const looks = cn('dio-media-control', compact && 'dio-media-compact', narrow && 'dio-media-narrow')
   const powerOff = turnOff && (
     <Control
       icon="ph:power-bold"
-      label={power.armed ? 'Press again to turn off' : 'Turn off'}
+      label={power.armed ? t('Press again to turn off') : t('Turn off')}
       className={power.className}
       style={power.style}
       onPress={power.press}
@@ -342,18 +343,18 @@ export default function MediaControl({
   const buttons = (
     <div className="dio-media-buttons">
       {!off && can(MEDIA.previous) && (
-        <Control icon="ph:skip-back" label="Previous" onPress={play('media_previous_track', MEDIA.previous)} />
+        <Control icon="ph:skip-back" label={t('Previous')} onPress={play('media_previous_track', MEDIA.previous)} />
       )}
-      {off && <Control icon="ph:play" label="Play" disabled onPress={() => {}} />}
+      {off && <Control icon="ph:play" label={t('Play')} disabled onPress={() => {}} />}
       {playable && (
         <Control
           icon={unsure ? 'ph:play-pause' : playing ? 'ph:pause' : 'ph:play'}
-          label={unsure ? 'Play or pause' : playing ? 'Pause' : 'Play'}
+          label={unsure ? t('Play or pause') : playing ? t('Pause') : t('Play')}
           onPress={playPause}
         />
       )}
       {!off && can(MEDIA.next) && (
-        <Control icon="ph:skip-forward" label="Next" onPress={play('media_next_track', MEDIA.next)} />
+        <Control icon="ph:skip-forward" label={t('Next')} onPress={play('media_next_track', MEDIA.next)} />
       )}
       {!remote && powerOff}
     </div>
@@ -362,7 +363,7 @@ export default function MediaControl({
   const shuffle = !off && can(MEDIA.shuffle) && (
     <Control
       icon="ph:shuffle"
-      label="Shuffle"
+      label={t('Shuffle')}
       className="dio-media-small"
       role="radio"
       checked={told.shuffle === true}
@@ -377,7 +378,7 @@ export default function MediaControl({
   const repeat = !off && can(MEDIA.repeat) && (
     <Control
       icon={told.repeat === 'one' ? 'ph:repeat-once' : 'ph:repeat'}
-      label="Repeat"
+      label={t('Repeat')}
       className="dio-media-small"
       role="radio"
       checked={told.repeat === 'all' || told.repeat === 'one'}
@@ -417,7 +418,7 @@ export default function MediaControl({
             ? formatState(env.hass, entity)
             : blank
               ? said
-              : (artist ?? (title ? 'On' : formatState(env.hass, entity))))
+              : (artist ?? (title ? t('On') : formatState(env.hass, entity))))
         }
         accent="var(--_accent-media)"
         onTap={wakes ? confirm.tap : playable ? playPause : null}
@@ -483,7 +484,7 @@ export default function MediaControl({
             controls={
               !remote && (
                 <div className="dio-media-buttons">
-                  <Control icon="ph:play" label="Play" disabled onPress={() => {}} />
+                  <Control icon="ph:play" label={t('Play')} disabled onPress={() => {}} />
                 </div>
               )
             }

@@ -4,8 +4,9 @@
 //
 //   http://localhost:5173/src/dev/tiles.html
 //
-// The buttons on top set the room filter the diorama card would, and
-// light=1 shows the light dashboard.
+// The buttons on top set the room filter the diorama card would,
+// light=1 shows the light dashboard and lang=de has the profile speak that
+// language.
 import { setRoomFilter } from '#/lib/roomFilter.ts'
 import { registerTiles } from '#/tiles/index.tsx'
 import type { EntityState, HomeAssistant } from '#/types.ts'
@@ -41,6 +42,11 @@ for (const s of [
   state('cover.bedroom', 'open', { friendly_name: 'Bedroom Blind', supported_features: 15, current_position: 40 }),
   state('vacuum.robot', 'docked', { friendly_name: 'Robot', supported_features: 8192 | 4 | 8 | 16 }),
   state('sensor.robot_battery', '87', {}),
+  // A robot half way through a round, with what it says about it.
+  state('vacuum.robot_out', 'cleaning', { friendly_name: 'Robot on a round', supported_features: 8192 | 4 | 8 | 16 }),
+  state('sensor.robot_status', 'segment_cleaning', { device_class: 'enum' }),
+  state('sensor.robot_room', 'Kitchen', {}),
+  state('sensor.robot_progress', '45', { unit_of_measurement: '%' }),
   state('select.clean_mode', 'Max Vacuum', {
     friendly_name: 'Clean Mode',
     options: ['Quiet', 'Standard', 'Max Vacuum', 'Mop', 'Vacuum and Mop'],
@@ -152,7 +158,7 @@ hass = {
   entities,
   devices: {},
   themes: { darkMode: !light },
-  locale: { language: 'en' },
+  locale: { language: new URLSearchParams(location.search).get('lang') ?? 'en' },
   callService: async (domain, service, data) => {
     console.info('callService', domain, service, data)
     const id = data?.entity_id as string
@@ -215,6 +221,23 @@ const sections: { title: Record<string, unknown>; cards: Record<string, unknown>
       { type: 'dio-cover', entity: 'cover.bedroom', feature: 'position' },
       { type: 'dio-cover', entity: 'cover.bedroom', feature: 'position-buttons', size: 'wide' },
       { type: 'dio-vacuum', entity: 'vacuum.robot', size: 'wide', battery_entity: 'sensor.robot_battery' },
+      {
+        type: 'dio-vacuum',
+        entity: 'vacuum.robot',
+        size: 'wide',
+        name: 'Robot, two taps',
+        battery_entity: 'sensor.robot_battery',
+        confirm: true,
+      },
+      { type: 'dio-cover', entity: 'cover.living_blind', size: 'wide', name: 'Blind, two taps', confirm: true },
+      {
+        type: 'dio-vacuum',
+        entity: 'vacuum.robot_out',
+        size: 'wide',
+        status_entity: 'sensor.robot_status',
+        room_entity: 'sensor.robot_room',
+        progress_entity: 'sensor.robot_progress',
+      },
       { type: 'dio-select', entity: 'select.clean_mode', icon: 'ph:sliders' },
       { type: 'dio-select', entity: 'select.clean_mode', tap_behavior: 'cycle', name: 'Cycle mode' },
       { type: 'dio-button', entity: 'button.scoop', icon: 'ph:cat' },
@@ -244,6 +267,8 @@ const sections: { title: Record<string, unknown>; cards: Record<string, unknown>
       { type: 'dio-media-remote', entity: 'media_player.tv_panel' },
       { type: 'dio-toggle', entity: 'media_player.tv_panel', confirm: true },
       { type: 'dio-lock', entity: 'lock.front' },
+      { type: 'dio-lock', entity: 'lock.front', name: 'Front, two taps', confirm: true },
+      { type: 'dio-media', entity: 'media_player.living', size: 'wide', name: 'Living, two taps', confirm: true },
       { type: 'dio-entity', entity: 'sensor.living_temperature' },
       { type: 'dio-entity', entity: 'binary_sensor.living_motion' },
     ],

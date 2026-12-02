@@ -8,6 +8,7 @@ import { Icon } from '#/tiles/Icon.tsx'
 import { defaultIcon } from '#/tiles/icons.ts'
 import type { EntityState } from '#/types.ts'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = {
   env: TileEnv
@@ -76,8 +77,7 @@ function useFits(enabled: boolean) {
     const box = ref.current
     const top = box?.parentElement
     const icon = top?.firstElementChild
-    const settle = (next: Fit) =>
-      setFit(fit => (fit.kind === next.kind && fit.size === next.size ? fit : next))
+    const settle = (next: Fit) => setFit(fit => (fit.kind === next.kind && fit.size === next.size ? fit : next))
     const check = () => {
       if (!enabled || !box || !top || !(icon instanceof HTMLElement)) return settle(ALL)
       // The width the buttons need at their own size, whatever they are
@@ -181,6 +181,10 @@ export function Tile({
         ? undefined
         : () => runAction(env, config.tap_action, () => onTap?.()),
     onHold: () => runAction(env, config.hold_action, () => moreInfo(env.host, config.entity)),
+    onDoubleTap:
+      unavailable || !config.double_tap_action || config.double_tap_action.action === 'none'
+        ? undefined
+        : () => runAction(env, config.double_tap_action, () => onTap?.()),
   })
   // Where a feature beside the icon is being moved to, shown on the tile
   // until Home Assistant says the entity changed, so it does not flash back
@@ -201,7 +205,7 @@ export function Tile({
   const [corner, fit] = useFits(!beside && !!controls && !unavailable)
   const [besideBox, makesWay] = useMakesWay(beside)
   const said = (active && !unavailable && featureState(config.feature, entity!)) || state
-  const shown = unavailable ? 'Unavailable' : preview ? preview.state : (config.state_text ?? said)
+  const shown = unavailable ? t('Unavailable') : preview ? preview.state : (config.state_text ?? said)
   const name = entityName(config, entity)
   const on = active && !unavailable
   const text = (

@@ -6,6 +6,7 @@ import { Icon } from '#/tiles/Icon.tsx'
 import { defaultIcon } from '#/tiles/icons.ts'
 import type { HomeAssistant } from '#/types.ts'
 import { useEffect, useState } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Forecast = {
   datetime: string
@@ -138,6 +139,10 @@ export default function Weather({ env, config }: Props) {
     haptics: config.haptic !== false,
     onTap: () => runAction(env, config.tap_action, open),
     onHold: () => runAction(env, config.hold_action, open),
+    onDoubleTap:
+      config.double_tap_action && config.double_tap_action.action !== 'none'
+        ? () => runAction(env, config.double_tap_action, open)
+        : undefined,
   })
 
   const night = env.hass.states['sun.sun']?.state === 'below_horizon'
@@ -146,7 +151,7 @@ export default function Weather({ env, config }: Props) {
   const today = days?.[0]
   const language = env.hass.locale?.language ?? env.hass.language
   const label = (step: Forecast, i: number) => {
-    if (i === 0) return strip === 'hourly' ? 'Now' : 'Today'
+    if (i === 0) return strip === 'hourly' ? t('Now') : t('Today')
     const date = new Date(step.datetime)
     return strip === 'hourly'
       ? date.toLocaleTimeString(language, { hour: 'numeric' })
@@ -154,10 +159,10 @@ export default function Weather({ env, config }: Props) {
   }
   const unavailable = !entity || entity.state === 'unavailable' || entity.state === 'unknown'
   const now = attributes.temperature as number | undefined
-  const stateText = unavailable ? 'Unavailable' : formatState(env.hass, entity)
+  const stateText = unavailable ? t('Unavailable') : formatState(env.hass, entity)
   const range = today && (
     <div className="dio-weather-condition dio-weather-range">
-      H:{degrees(today.temperature)} L:{degrees(today.templow)}
+      {t('H:{high} L:{low}', { high: degrees(today.temperature), low: degrees(today.templow) })}
     </div>
   )
   const skyIcon = (
@@ -264,7 +269,7 @@ function Days({
         return (
           <div key={day.datetime} className="dio-weather-day">
             <div className="dio-weather-day-name">
-              {i === 0 ? 'Today' : new Date(day.datetime).toLocaleDateString(language, { weekday: 'short' })}
+              {i === 0 ? t('Today') : new Date(day.datetime).toLocaleDateString(language, { weekday: 'short' })}
             </div>
             <span className="dio-weather-icon" style={{ color: iconColor(day.condition) }}>
               <Icon icon={defaultIcon(entity, undefined, day.condition)} on />

@@ -7,6 +7,7 @@ import { Group } from '#/tiles/features/parts.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
 import { Panel } from '#/tiles/Panel.tsx'
 import { useEffect, useState, type CSSProperties } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = { env: TileEnv; config: TileConfig }
 
@@ -74,11 +75,7 @@ export default function AlarmPanel({ env, config }: Props) {
   const off = (mode: AlarmMode) => armed && mode.state !== 'disarmed'
   // Said large on the left until a digit is in, so it is clear what the
   // code will do.
-  const hint = !target
-    ? 'Tap a mode to arm'
-    : target.state === 'disarmed'
-      ? 'Enter code to disarm'
-      : `Enter code to arm ${target.label}`
+  const hint = !target ? t('Tap a mode to arm') : t(target.ask)
   return (
     <Panel
       env={env}
@@ -92,14 +89,14 @@ export default function AlarmPanel({ env, config }: Props) {
       state={formatState(env.hass, entity)}
       className="dio-alarm"
       controls={
-        <Group label="Mode" radio>
+        <Group label={t('Mode')} radio>
           {modes
             .filter(mode => !coded || mode.state !== 'disarmed')
             .map(mode => (
               <Control
                 key={mode.state}
                 icon={mode.icon}
-                label={mode.label}
+                label={t(mode.label)}
                 role="radio"
                 checked={(picked ?? entity).state === mode.state}
                 disabled={off(mode) && entity.state !== mode.state}
@@ -121,7 +118,7 @@ export default function AlarmPanel({ env, config }: Props) {
           onCode={setCode}
           hint={hint}
           ready={!!target}
-          action={!target ? 'Tap a mode to arm' : target.state === 'disarmed' ? 'Disarm' : `Arm ${target.label}`}
+          action={!target ? t('Tap a mode to arm') : t(target.arm)}
           go={
             target
               ? target.state === 'disarmed'

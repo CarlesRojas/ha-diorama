@@ -3,6 +3,7 @@ import { Control } from '#/tiles/Control.tsx'
 import { formatDegrees } from '#/tiles/features/parts.tsx'
 import { insideTile } from '#/tiles/gestures.ts'
 import { useEffect, useRef, useState } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 // How long the minus and plus buttons wait for another press before they
 // send the new temperature, so a few presses make one change.
@@ -78,18 +79,18 @@ export default function TemperatureStepper({ env, entityId }: Props) {
   if (!range && aim.temperature === undefined) return null
   return (
     <>
-      <Control icon="ph:minus-bold" label="Lower the temperature" onPress={nudge(-1)} />
+      <Control icon="ph:minus-bold" label={t('Lower the temperature')} onPress={nudge(-1)} />
       {range ? (
         <span className="dio-stepper-range">
-          <End label="Lowest" value={degrees(aim.low)} picked={end === 'low'} onPick={() => setEnd('low')} />
-          <End label="Highest" value={degrees(aim.high)} picked={end === 'high'} onPick={() => setEnd('high')} />
+          <End label={t('Lowest')} value={degrees(aim.low)} picked={end === 'low'} onPick={() => setEnd('low')} />
+          <End label={t('Highest')} value={degrees(aim.high)} picked={end === 'high'} onPick={() => setEnd('high')} />
         </span>
       ) : (
         <span className="dio-stepper-value" aria-live="polite">
           {degrees(aim.temperature)}
         </span>
       )}
-      <Control icon="ph:plus-bold" label="Raise the temperature" onPress={nudge(1)} />
+      <Control icon="ph:plus-bold" label={t('Raise the temperature')} onPress={nudge(1)} />
     </>
   )
 }

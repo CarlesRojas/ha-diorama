@@ -6,6 +6,7 @@ import { climateColor, NO_COLOR } from '#/tiles/modes.ts'
 import { formatDegrees, listOf, numberOf, supports } from '#/tiles/features/parts.tsx'
 import type { TileConfig } from '#/tiles/host.tsx'
 import { Tile } from '#/tiles/Tile.tsx'
+import { t } from '#/tiles/i18n.ts'
 
 type Props = { env: TileEnv; config: TileConfig }
 
@@ -38,7 +39,7 @@ export default function Climate({ env, config }: Props) {
       : null
   const aim =
     !stepped && on && entity && typeof attributes.temperature === 'number'
-      ? `to ${formatDegrees(env.hass, attributes.temperature)}`
+      ? t('to {value}', { value: formatDegrees(env.hass, attributes.temperature) })
       : null
   const parts = [
     entity &&
@@ -77,7 +78,10 @@ export default function Climate({ env, config }: Props) {
         format={share =>
           share === 0
             ? formatState(env.hass, entity)
-            : [parts[0], [now, `to ${formatDegrees(env.hass, degrees(share))}`].filter(Boolean).join(' ')]
+            : [
+                parts[0],
+                [now, t('to {value}', { value: formatDegrees(env.hass, degrees(share)) })].filter(Boolean).join(' '),
+              ]
                 .filter(Boolean)
                 .join(' · ')
         }

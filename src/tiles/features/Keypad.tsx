@@ -3,6 +3,7 @@ import { haptic } from '#/tiles/actions.ts'
 import { insideTile } from '#/tiles/gestures.ts'
 import { Icon } from '#/tiles/Icon.tsx'
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 // The code of an alarm, entered on round keys like a phone's, or typed in
 // a field for an alarm whose code is not only digits.
@@ -68,7 +69,7 @@ export function Keypad({ format, action, onSubmit, onCancel, ready = true, go, c
     <button
       {...insideTile}
       type="button"
-      aria-label="Delete"
+      aria-label={t('Delete')}
       className="dio-key dio-key-plain"
       disabled={!code}
       onClick={e => {
@@ -97,9 +98,13 @@ export function Keypad({ format, action, onSubmit, onCancel, ready = true, go, c
       onPointerDown={e => e.stopPropagation()}
     >
       {format === 'number' ? (
-        <div className="dio-keypad-dots" aria-live="polite" aria-label={`${code.length} digits entered`}>
+        <div
+          className="dio-keypad-dots"
+          aria-live="polite"
+          aria-label={t('{count} digits entered', { count: code.length })}
+        >
           {code.length === 0 ? (
-            <span className="dio-keypad-hint">{hint ?? 'Enter code'}</span>
+            <span className="dio-keypad-hint">{hint ?? t('Enter code')}</span>
           ) : (
             [...code].map((_, i) => <span key={i} className="dio-keypad-dot" />)
           )}
@@ -109,8 +114,8 @@ export function Keypad({ format, action, onSubmit, onCancel, ready = true, go, c
           className="dio-keypad-field"
           type="password"
           autoComplete="off"
-          placeholder={hint ?? 'Code'}
-          aria-label="Code"
+          placeholder={hint ?? t('Code')}
+          aria-label={t('Code')}
           value={code}
           onChange={e => setCode(() => e.target.value)}
           onKeyDown={e => e.key === 'Enter' && submit()}
@@ -150,7 +155,7 @@ export function Keypad({ format, action, onSubmit, onCancel, ready = true, go, c
                 onCancel()
               }}
             >
-              <span className="dio-pill-label">Cancel</span>
+              <span className="dio-pill-label">{t('Cancel')}</span>
             </button>
           )}
           <button

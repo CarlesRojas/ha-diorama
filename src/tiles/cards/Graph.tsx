@@ -5,6 +5,7 @@ import { linePaths, useHistory, useStatistics, useTimeline, type Span } from '#/
 import { Panel } from '#/tiles/Panel.tsx'
 import type { EntityState, HomeAssistant } from '#/types.ts'
 import { useId } from 'react'
+import { t } from '#/tiles/i18n.ts'
 
 export type GraphConfig = TileConfig & {
   // line for the last hours of a reading, bar for its days.
@@ -40,7 +41,11 @@ export default function Graph({ env, config }: { env: TileEnv; config: GraphConf
   const unit = typeof entity?.attributes.unit_of_measurement === 'string' ? entity.attributes.unit_of_measurement : ''
   const hours = config.hours ?? 24
   const bars = numeric && config.chart === 'bar'
-  const range = bars ? `${config.days ?? 7} days` : hours % 24 === 0 && hours > 24 ? `${hours / 24} days` : `${hours} h`
+  const range = bars
+    ? t('{count} days', { count: config.days ?? 7 })
+    : hours % 24 === 0 && hours > 24
+      ? t('{count} days', { count: hours / 24 })
+      : `${hours} h`
   return (
     <Panel
       env={env}
@@ -67,7 +72,7 @@ function Line({ hass, entityId, hours, unit }: { hass: HomeAssistant; entityId: 
   const paths = points && points.length > 1 ? linePaths(points, WIDTH, HEIGHT, false, 6) : null
   const language = hass.locale?.language ?? hass.language
   const label = (value: number) => `${formatNumber(hass, value)}${unit ? ` ${unit}` : ''}`
-  if (!paths || !points) return <div className="dio-graph-chart dio-graph-empty">{points ? 'No history' : ''}</div>
+  if (!paths || !points) return <div className="dio-graph-chart dio-graph-empty">{points ? t('No history') : ''}</div>
   const hour = (time: number) => new Date(time).toLocaleTimeString(language, { hour: 'numeric' })
   return (
     <div className="dio-graph-chart">
@@ -88,7 +93,7 @@ function Line({ hass, entityId, hours, unit }: { hass: HomeAssistant; entityId: 
       <div className="dio-graph-axis" aria-hidden="true">
         <span>{hour(points[0].t)}</span>
         <span>{hour((points[0].t + points[points.length - 1].t) / 2)}</span>
-        <span>Now</span>
+        <span>{t('Now')}</span>
       </div>
     </div>
   )
@@ -112,7 +117,7 @@ function Bars({
   const low = Math.min(...values, 0)
   const language = hass.locale?.language ?? hass.language
   if (!rows || rows.length === 0)
-    return <div className="dio-graph-chart dio-graph-empty">{rows ? 'No statistics yet' : ''}</div>
+    return <div className="dio-graph-chart dio-graph-empty">{rows ? t('No statistics yet') : ''}</div>
   return (
     <div className="dio-graph-chart">
       <div className="dio-bars">
@@ -136,7 +141,7 @@ function Bars({
 function Timeline({ hass, entity, hours }: { hass: HomeAssistant; entity: EntityState | undefined; hours: number }) {
   const spans = useTimeline(hass, entity?.entity_id, hours)
   if (!spans || spans.length === 0)
-    return <div className="dio-graph-chart dio-graph-empty">{spans ? 'No history' : ''}</div>
+    return <div className="dio-graph-chart dio-graph-empty">{spans ? t('No history') : ''}</div>
   const start = spans[0].from
   const end = Math.max(spans[spans.length - 1].to, start + 1)
   const language = hass.locale?.language ?? hass.language
@@ -162,7 +167,7 @@ function Timeline({ hass, entity, hours }: { hass: HomeAssistant; entity: Entity
       <div className="dio-graph-axis" aria-hidden="true">
         <span>{hour(start)}</span>
         <span>{hour((start + end) / 2)}</span>
-        <span>Now</span>
+        <span>{t('Now')}</span>
       </div>
     </div>
   )

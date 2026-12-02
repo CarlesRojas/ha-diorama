@@ -1,4 +1,5 @@
 import type { CardConfig, DecorationConfig, DeviceConfig, RoomConfig, TileChoice, TileChoices } from '#/types.ts'
+import { t } from '#/tiles/i18n.ts'
 
 // The tiles of the diorama's side panel, made from the devices placed on
 // the diorama and the entities given to each room: a heading per room,
@@ -39,6 +40,11 @@ const TILE_TYPES: Record<string, string> = {
 // Anything else, a sensor, a person or the weather, shows its state.
 const FALLBACK = 'dio-entity'
 
+// The tiles whose tap can wait for a second one, see confirm.
+const CONFIRMS = new Set(
+  ['dio-toggle', 'dio-button', 'dio-cover', 'dio-vacuum', 'dio-lock', 'dio-media'].map(type => `custom:${type}`),
+)
+
 // Tiles with buttons of their own are wide, so the buttons show.
 const WIDE = new Set(['dio-cover', 'dio-vacuum', 'dio-climate', 'dio-media'])
 
@@ -71,6 +77,7 @@ const KIND_ICONS: Record<string, string> = {
   wall_tablet: 'ph:device-tablet',
   monitor: 'ph:monitor',
   pc_tower: 'ph:desktop',
+  mini_pc: 'ph:desktop',
   printer_3d: 'ph:cube',
   router: 'ph:wifi-high',
   smart_plug: 'ph:plug',
@@ -119,6 +126,8 @@ function tile(device: DeviceConfig, pieces: Map<string, DecorationConfig>): Auto
   if (icon) card.piece_icon = icon
   // A projector screen comes down to open.
   if (kind === 'projector_screen') card.invert = true
+  // A device set to two taps in 3D takes two on its tile too.
+  if (device.confirm && CONFIRMS.has(card.type)) card.confirm = true
   return card
 }
 
@@ -137,7 +146,8 @@ export function roomEntities(plan: CardConfig, room: RoomConfig) {
 }
 
 function heading(room: RoomConfig): AutoCard {
-  const card: AutoCard = { type: 'custom:dio-title', never_hide: true }
+  // Tapping it flies the diorama to the room, see Title.
+  const card: AutoCard = { type: 'custom:dio-title', never_hide: true, room: room.id }
   if (room.name) card.title = room.name
   else if (room.area_id) card.area = room.area_id
   else card.title = room.id
@@ -145,10 +155,11 @@ function heading(room: RoomConfig): AutoCard {
 }
 
 // An entity's tile as the panel shows it: the card chosen for it, if any,
-// in place of the one picked for its domain, keeping the piece's icon.
+// in place of the one picked for its domain, keeping the piece's icon. A
+// chosen card takes two taps only if it says so itself.
 export function chosen(card: AutoCard, choice: TileChoice | undefined): AutoCard {
   if (!choice) return card
-  const { type: _, size: __, ...kept } = card
+  const { type: _, size: __, confirm: ___, ...kept } = card
   return { ...kept, ...choice, entity: card.entity }
 }
 
@@ -247,7 +258,7 @@ export function autoGroups(plan: CardConfig): AutoGroup[] {
   const groups: AutoGroup[] = []
   const home = sparePower(panelWidgets(plan, null).map(widget => chosen(widget.auto, widget.choice)))
   if (home.length) {
-    const title: AutoCard = { type: 'custom:dio-title', title: plan.home?.name || 'Home', never_hide: true }
+    const title: AutoCard = { type: 'custom:dio-title', title: plan.home?.name || t('Home'), never_hide: true }
     groups.push({ room: null, cards: [title, ...home] })
   }
   for (const room of panelRooms(plan)) {

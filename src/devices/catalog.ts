@@ -17,6 +17,15 @@ const PLACEABLE_DOMAINS = [
   'binary_sensor',
   'button',
   'input_button',
+  // Helpers, which often stand in for a device that says nothing of its
+  // own, like an oven whose on and off is kept by hand, and groups, scenes
+  // and scripts, which a press runs.
+  'input_boolean',
+  'input_number',
+  'input_select',
+  'group',
+  'scene',
+  'script',
 ]
 
 // Sensors are many, and these kinds of reading are what a home has dozens
@@ -103,13 +112,19 @@ export function deviceName(hass: HomeAssistant, entityId: string, deviceId: stri
   return name
 }
 
-// Every entity a decoration item can be bound to, from the entity registry.
+// Every entity a decoration item can be bound to, from the entity registry,
+// and the ones Home Assistant has a state for but no registry entry, like a
+// helper set up in YAML with no unique id.
 // Areas are not required: Home Assistant does not force one on anything.
 // Hidden entities are in too: Home Assistant hides the lights in a group,
 // and each spot of a ceiling may stand on the plan on its own.
 export function placeableEntities(hass: HomeAssistant): EntityInfo[] {
   const out: EntityInfo[] = []
-  for (const entry of Object.values(hass.entities ?? {})) {
+  const registry = hass.entities ?? {}
+  const unregistered = Object.keys(hass.states)
+    .filter(id => !registry[id])
+    .map(entity_id => ({ entity_id }) as (typeof registry)[string])
+  for (const entry of [...Object.values(registry), ...unregistered]) {
     const domain = domainOf(entry.entity_id)
     if (!PLACEABLE_DOMAINS.includes(domain)) continue
     if (entry.entity_category && !READINGS.includes(domain)) continue
