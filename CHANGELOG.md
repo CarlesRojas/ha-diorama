@@ -9,6 +9,8 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+## [1.12.2] - 2026-12-02
+
 ### Changed
 
 - With a mouse, the pointer turns to a hand wherever a click would reach an item, near it as well as right over it, and a tap on the Tap again note counts as the second tap.
@@ -798,7 +800,8 @@ moves that section under the new version and uses it as the release notes.
 
 ### Changed
 
-[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.1...HEAD
+[Unreleased]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.2...HEAD
+[1.12.2]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.1...v1.12.2
 [1.12.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/CarlesRojas/ha-diorama/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/CarlesRojas/ha-diorama/compare/v1.11.0...v1.11.1
