@@ -8,6 +8,9 @@ import { Box3, Vector3, type Object3D } from 'three'
 // meters.
 const GAP = 0.15
 
+// The least room kept between the note and the edge of the view, in pixels.
+const EDGE = 8
+
 const box = new Box3()
 const at = new Vector3()
 
@@ -40,6 +43,7 @@ export default function TapAgain({ item, prompt, light, leaving, onGone }: Props
     const host = gl.domElement.parentElement
     if (!host) return
     const el = tapAgainElement()
+    if (!el) return
     Object.assign(el.style, {
       position: 'absolute',
       left: '0',
@@ -93,8 +97,13 @@ export default function TapAgain({ item, prompt, light, leaving, onGone }: Props
     at.project(camera)
     const behind = at.z > 1
     el.style.visibility = behind ? 'hidden' : 'visible'
-    el.style.left = `${((at.x + 1) / 2) * size.width}px`
-    el.style.top = `${((1 - at.y) / 2) * size.height}px`
+    // Kept whole inside the view, for a piece near its edge, as on a phone.
+    const halfW = el.offsetWidth / 2 + EDGE
+    const halfH = el.offsetHeight / 2 + EDGE
+    const x = ((at.x + 1) / 2) * size.width
+    const y = ((1 - at.y) / 2) * size.height
+    el.style.left = `${Math.min(Math.max(x, halfW), Math.max(halfW, size.width - halfW))}px`
+    el.style.top = `${Math.min(Math.max(y, halfH), Math.max(halfH, size.height - halfH))}px`
   })
 
   return null

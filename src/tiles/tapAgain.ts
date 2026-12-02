@@ -35,6 +35,11 @@ export class TapAgainElement extends HTMLElement {
     root.innerHTML = MARKUP
     this.lit = root.querySelector('.dio-fill-lit')!
     this.names = [...root.querySelectorAll<HTMLElement>('.dio-name')]
+  }
+
+  // A custom element may not give itself attributes while it is built, or
+  // the browser refuses to make it, so they wait until it is on the page.
+  connectedCallback() {
     this.setAttribute('role', 'status')
   }
 
@@ -77,7 +82,15 @@ export class TapAgainElement extends HTMLElement {
   }
 }
 
-export function tapAgainElement() {
-  if (!customElements.get(TAP_AGAIN_TAG)) customElements.define(TAP_AGAIN_TAG, TapAgainElement)
-  return document.createElement(TAP_AGAIN_TAG) as TapAgainElement
+// A new note, or null if the browser could not make one, so a note that
+// fails never takes the 3D view down with it.
+export function tapAgainElement(): TapAgainElement | null {
+  try {
+    if (!customElements.get(TAP_AGAIN_TAG)) customElements.define(TAP_AGAIN_TAG, TapAgainElement)
+    const el = document.createElement(TAP_AGAIN_TAG)
+    return el instanceof TapAgainElement ? el : null
+  } catch (error) {
+    console.error('Diorama: the Tap again note could not be made', error)
+    return null
+  }
 }

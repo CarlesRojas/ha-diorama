@@ -3561,6 +3561,13 @@
   border-radius: min(var(--_radius), 16px);
 }
 
+/* It floats over the 3D view rather than a pale dashboard, so on a light
+   one its glass is nearly opaque, or the dark words would be lost against
+   whatever the home shows behind it. */
+:host([data-light]) .dio-tap-again {
+  --_bg-inactive: var(--dio-tile-bg-inactive, var(--fp-tile-bg-inactive, rgba(246, 246, 248, 0.86)));
+}
+
 .dio-tap-again .dio-tile {
   min-height: 0;
   padding: 7px 14px;
