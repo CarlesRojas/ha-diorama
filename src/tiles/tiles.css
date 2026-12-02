@@ -3558,21 +3558,32 @@
    will do. It is never pressed itself. */
 .dio-tap-again {
   height: auto;
+}
+
+/* Both copies, the one under and the lit one over it, round every corner. */
+.dio-tap-again,
+.dio-tap-again .dio-fill-lit,
+.dio-tap-again .dio-tile {
   border-radius: min(var(--_radius), 16px);
 }
 
 /* It floats over the 3D view rather than a pale dashboard, so on a light
-   one its glass is nearly opaque, or the dark words would be lost against
-   whatever the home shows behind it. */
+   one its glass is whiter, or the dark words would be lost against whatever
+   the home shows behind it, and the home is blurred well behind it on any
+   screen, a phone too, as small as it is. */
 :host([data-light]) .dio-tap-again {
-  --_bg-inactive: var(--dio-tile-bg-inactive, var(--fp-tile-bg-inactive, rgba(246, 246, 248, 0.86)));
+  --_bg-inactive: var(--dio-tile-bg-inactive, var(--fp-tile-bg-inactive, rgba(246, 246, 248, 0.7)));
+}
+
+.dio-tap-again > .dio-tile {
+  -webkit-backdrop-filter: blur(max(var(--_blur), 20px)) saturate(1.6);
+  backdrop-filter: blur(max(var(--_blur), 20px)) saturate(1.6);
 }
 
 .dio-tap-again .dio-tile {
   min-height: 0;
   padding: 7px 14px;
   gap: 0;
-  border-radius: inherit;
   cursor: default;
 }
 
