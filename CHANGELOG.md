@@ -9,6 +9,14 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- With a mouse, the pointer turns to a hand wherever a click would reach an item, near it as well as right over it, and a tap on the Tap again note counts as the second tap.
+
+### Fixed
+
+- Clicking an item set to two taps no longer makes the 3D view disappear: the Tap again note shows over it, stays inside the view on a phone, and reads clearly on a light dashboard.
+
 ## [1.12.1] - 2026-12-02
 
 ### Changed

@@ -3555,18 +3555,52 @@
 
 /* The Tap again note over a piece in 3D whose device takes two taps: a two
    tap tile, only smaller and shorter, with one line for what the second tap
-   will do. It is never pressed itself. */
+   will do. A tap on it is the second tap, as one on the piece is. */
 .dio-tap-again {
   height: auto;
+}
+
+/* Both copies, the one under and the lit one over it, round every corner. */
+.dio-tap-again,
+.dio-tap-again .dio-fill-lit,
+.dio-tap-again .dio-tile {
   border-radius: min(var(--_radius), 16px);
+}
+
+/* It floats over the 3D view rather than a pale dashboard, so on a light
+   one its glass is whiter, or the dark words would be lost against whatever
+   the home shows behind it, and the home is blurred well behind it on any
+   screen, a phone too, as small as it is. */
+:host([data-light]) .dio-tap-again {
+  --_bg-inactive: var(--dio-tile-bg-inactive, var(--fp-tile-bg-inactive, rgba(246, 246, 248, 0.7)));
+}
+
+/* The blur is a layer of its own under the whole note, never cut, so it is
+   not worked out again on every frame of the wait, which made it flicker.
+   Over it the glass is only a tint, which stops where the lit part starts so
+   its rounded edge never shows round the lit part as a rim, and the lit part
+   lies over both. */
+.dio-tap-again-blur {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(max(var(--_blur), 20px)) saturate(1.6);
+  backdrop-filter: blur(max(var(--_blur), 20px)) saturate(1.6);
+  pointer-events: none;
+}
+
+.dio-tap-again > .dio-tile {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  clip-path: inset(0 0 0 var(--_lit, 0%));
 }
 
 .dio-tap-again .dio-tile {
   min-height: 0;
   padding: 7px 14px;
   gap: 0;
-  border-radius: inherit;
-  cursor: default;
+  box-shadow: none;
+  cursor: pointer;
 }
 
 .dio-tap-again .dio-name {

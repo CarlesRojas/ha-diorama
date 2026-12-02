@@ -633,6 +633,9 @@ export default function Devices({
           light={hass?.themes?.darkMode === false}
           leaving={!!pill.leaving}
           onGone={() => setPill(now => (now?.key === pill.key ? null : now))}
+          onTap={() => {
+            if (!pill.leaving) act(pill.entity, pill.item)
+          }}
         />
       )}
     </>

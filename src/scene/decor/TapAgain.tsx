@@ -8,6 +8,9 @@ import { Box3, Vector3, type Object3D } from 'three'
 // meters.
 const GAP = 0.15
 
+// The least room kept between the note and the edge of the view, in pixels.
+const EDGE = 8
+
 const box = new Box3()
 const at = new Vector3()
 
@@ -18,6 +21,8 @@ type Props = {
   // The wait is over: the note fades out, then says it is gone.
   leaving: boolean
   onGone: () => void
+  // A tap on the note, which is the second tap.
+  onTap: () => void
 }
 
 // The Tap again note over a piece whose device takes two taps, see
@@ -25,7 +30,7 @@ type Props = {
 // top of the piece as the camera turns or the piece moves, like a robot
 // vacuum on its round. The element is the card's own to add and take away,
 // so it never outlives the wait or the card.
-export default function TapAgain({ item, prompt, light, leaving, onGone }: Props) {
+export default function TapAgain({ item, prompt, light, leaving, onGone, onTap }: Props) {
   const scene = useThree(state => state.scene)
   const camera = useThree(state => state.camera)
   const gl = useThree(state => state.gl)
@@ -36,20 +41,38 @@ export default function TapAgain({ item, prompt, light, leaving, onGone }: Props
   // the size of a piece does not change in the few seconds this shows.
   const target = useRef<{ piece: Object3D; rise: number } | null>(null)
 
+  // What the note is told to do, kept fresh without building it again.
+  const gone = useRef(onGone)
+  const tapped = useRef(onTap)
+  useEffect(() => {
+    gone.current = onGone
+    tapped.current = onTap
+  })
+
   useLayoutEffect(() => {
     const host = gl.domElement.parentElement
     if (!host) return
     const el = tapAgainElement()
+    if (!el) return
     Object.assign(el.style, {
       position: 'absolute',
       left: '0',
       top: '0',
       height: 'auto',
       translate: '-50% -50%',
-      pointerEvents: 'none',
       zIndex: '20',
       visibility: 'hidden',
     })
+    // A tap on the note is the second tap. It is kept from the canvas and
+    // the camera under it, which would take it for a press on the home.
+    const keep = (e: Event) => e.stopPropagation()
+    const tap = (e: MouseEvent) => {
+      e.stopPropagation()
+      if (e.button === 0) tapped.current()
+    }
+    el.addEventListener('pointerdown', keep)
+    el.addEventListener('pointerup', keep)
+    el.addEventListener('click', tap)
     host.appendChild(el)
     note.current = el
     const piece = scene.getObjectByName(`decoration:${item}`)
@@ -61,6 +84,9 @@ export default function TapAgain({ item, prompt, light, leaving, onGone }: Props
     // Only drawn on demand, so the note needs a frame to find its place.
     invalidate()
     return () => {
+      el.removeEventListener('pointerdown', keep)
+      el.removeEventListener('pointerup', keep)
+      el.removeEventListener('click', tap)
       note.current = null
       target.current = null
       el.remove()
@@ -71,12 +97,10 @@ export default function TapAgain({ item, prompt, light, leaving, onGone }: Props
     note.current?.show(prompt, light)
   }, [prompt, light])
 
-  const gone = useRef(onGone)
-  useEffect(() => {
-    gone.current = onGone
-  })
   useEffect(() => {
     if (!leaving) return
+    // On its way out it takes no taps, which go to the home again.
+    if (note.current) note.current.style.pointerEvents = 'none'
     note.current?.hide()
     const timer = setTimeout(() => gone.current(), stillMotion() ? 0 : FADE_OUT_MS)
     return () => clearTimeout(timer)
@@ -93,8 +117,13 @@ export default function TapAgain({ item, prompt, light, leaving, onGone }: Props
     at.project(camera)
     const behind = at.z > 1
     el.style.visibility = behind ? 'hidden' : 'visible'
-    el.style.left = `${((at.x + 1) / 2) * size.width}px`
-    el.style.top = `${((1 - at.y) / 2) * size.height}px`
+    // Kept whole inside the view, for a piece near its edge, as on a phone.
+    const halfW = el.offsetWidth / 2 + EDGE
+    const halfH = el.offsetHeight / 2 + EDGE
+    const x = ((at.x + 1) / 2) * size.width
+    const y = ((1 - at.y) / 2) * size.height
+    el.style.left = `${Math.min(Math.max(x, halfW), Math.max(halfW, size.width - halfW))}px`
+    el.style.top = `${Math.min(Math.max(y, halfH), Math.max(halfH, size.height - halfH))}px`
   })
 
   return null
