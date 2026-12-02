@@ -1,4 +1,5 @@
 import { aspectRatioCss } from '#/lib/aspect.ts'
+import { FADE_IN_MS, FADE_OUT_MS, stillMotion } from '#/tiles/fade.ts'
 import { closest, closestClass, inPanelView } from '#/lib/panelView.ts'
 import { onRoomFilter, roomFilter } from '#/lib/roomFilter.ts'
 import { thisScreen } from '#/lib/screen.ts'
@@ -35,10 +36,6 @@ type HuiCard = HTMLElement & {
 export const ROW_PX = 56
 export const GAP_PX = 10
 
-// How long the tiles take to fade out of a room, and the next room's to
-// fade in, in milliseconds.
-const FADE_OUT_MS = 140
-const FADE_IN_MS = 220
 // What a floor in view with no room is kept as, in place of a room's id.
 const FLOOR_KEY = 'floor:'
 
@@ -388,7 +385,7 @@ export class SidePanel extends HTMLElement {
     const room = filter?.room_id ?? (filter?.floor ? `${FLOOR_KEY}${filter.floor.id}` : null)
     const before = this.shown
     this.shown = room
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const still = stillMotion()
     if (
       before === undefined ||
       before === room ||

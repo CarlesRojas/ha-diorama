@@ -48,6 +48,39 @@ export function useArmed(off: boolean, turn: (() => void) | null) {
   }
 }
 
+// Lights the lit copy of a tile as far as `part`, from 0 to 100, from the
+// left.
+export function clipLit(box: HTMLElement, part: number) {
+  box.style.clipPath = `inset(0 ${100 - part}% 0 0)`
+}
+
+// The wait for a second tap on the lit copy of a tile, `box`: on what is
+// off it lights half of it, which runs back to nothing over the time the
+// second tap has, and on what is on it cuts it back to half of `level`,
+// which grows back to all of it. It moves frame by frame, since a browser
+// may not repaint a clip that only CSS animates until something else moves,
+// and eases from where it was into the run back, so the first tap does not
+// jump. `done` is called once the wait is over. Returns what stops it.
+export function runConfirm(box: HTMLElement, on: boolean, done: () => void, level = 100) {
+  const from = on ? level : 0
+  const start = performance.now()
+  let frame = 0
+  const tick = (now: number) => {
+    const elapsed = now - start
+    const share = elapsed / CONFIRM_MS
+    if (share >= 1) {
+      clipLit(box, on ? level : 0)
+      return done()
+    }
+    const run = on ? (level * (CONFIRM_FILL + (100 - CONFIRM_FILL) * share)) / 100 : CONFIRM_FILL * (1 - share)
+    const ease = 1 - (1 - Math.min(1, elapsed / EASE_MS)) ** 3
+    clipLit(box, from + (run - from) * ease)
+    frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
+  return () => cancelAnimationFrame(frame)
+}
+
 // The first and the second tap of a tile that only acts on the second, and
 // the lit part that shows how long the second has. The first tap on what
 // is off lights half of it, which runs back to nothing over the time the
@@ -75,28 +108,12 @@ export function useConfirm(on: boolean, onConfirm: () => void, level = 100) {
     return () => clearTimeout(timer)
   }, [goal])
   const shown = goal ?? on
-  // The lit part moves frame by frame, since a browser may not repaint a
-  // clip that only CSS animates until something else moves. It eases from
-  // where it was into the run back, so the first tap does not jump.
+  // The lit part runs back while the first tap waits, see runConfirm.
   useEffect(() => {
     const box = lit.current
     if (!box) return
-    const clip = (part: number) => (box.style.clipPath = `inset(0 ${100 - part}% 0 0)`)
-    if (!waiting) return void clip(shown ? (goal === null ? level : 100) : 0)
-    const from = on ? level : 0
-    const start = performance.now()
-    let frame = 0
-    const tick = (now: number) => {
-      const elapsed = now - start
-      const done = elapsed / CONFIRM_MS
-      if (done >= 1) return setWaiting(false)
-      const run = on ? (level * (CONFIRM_FILL + (100 - CONFIRM_FILL) * done)) / 100 : CONFIRM_FILL * (1 - done)
-      const ease = 1 - (1 - Math.min(1, elapsed / EASE_MS)) ** 3
-      clip(from + (run - from) * ease)
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    if (!waiting) return void clipLit(box, shown ? (goal === null ? level : 100) : 0)
+    return runConfirm(box, on, () => setWaiting(false), level)
   }, [waiting, on, shown, goal, level])
   const tap = () => {
     if (goal !== null) return
