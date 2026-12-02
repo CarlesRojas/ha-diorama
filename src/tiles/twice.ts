@@ -52,6 +52,9 @@ export function useArmed(off: boolean, turn: (() => void) | null) {
 // left.
 export function clipLit(box: HTMLElement, part: number) {
   box.style.clipPath = `inset(0 ${100 - part}% 0 0)`
+  // Told to the tile as well, for a look that keeps what is under the lit
+  // part out of sight, like the Tap again note.
+  box.parentElement?.style.setProperty('--_lit', `${part}%`)
 }
 
 // The wait for a second tap on the lit copy of a tile, `box`: on what is

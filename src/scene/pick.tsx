@@ -26,6 +26,9 @@ const RINGS = [0.25, 0.45, 0.65, 0.85, 1]
 const SAMPLES = 16
 // A press that moves more than this is the camera being dragged.
 const SLOP_PX = 8
+// How often a mouse that moves looks for a piece its click would reach, to
+// show the hand over it, in milliseconds.
+const HOVER_MS = 50
 // The point in the ring search, counted in rays, at which the floor under
 // the press gets its turn. Rounded so 0 and 1 mean exactly first and last.
 const roomTurn = (share: number) => Math.round(Math.min(1, Math.max(0, share)) * RINGS.length * SAMPLES)
@@ -264,7 +267,44 @@ export default function PickFallback({ onHandled, onRoom }: Props = {}) {
       grabNear(e)
     }
 
+    // With a mouse the hand shows wherever a click would reach a piece, near
+    // it as well as on it, so what a click will do is never a surprise. A
+    // piece under the mouse shows the hand itself; this only speaks for the
+    // ring around it, and only takes the hand back that it gave.
+    let hoverTimer: ReturnType<typeof setTimeout> | null = null
+    let hoverAt: { x: number; y: number } | null = null
+    let hand = false
+    const giveHand = (on: boolean) => {
+      if (on) document.body.style.cursor = 'pointer'
+      else if (hand) document.body.style.cursor = ''
+      hand = on
+    }
+    const hover = () => {
+      hoverTimer = null
+      if (!hoverAt) return
+      const found = near(hoverAt.x, hoverAt.y, false)
+      if (found?.kind === 'pick' && !found.direct) giveHand(true)
+      else if (!found) giveHand(false)
+      // A piece hit outright has the hand already, from its own handlers.
+      else hand = false
+    }
+    const onHover = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      // While a button is held the camera or a drag has the mouse.
+      if (e.buttons !== 0) {
+        hoverAt = null
+        return
+      }
+      hoverAt = { x: e.clientX, y: e.clientY }
+      if (hoverTimer === null) hoverTimer = setTimeout(hover, HOVER_MS)
+    }
+    const onLeave = () => {
+      hoverAt = null
+      giveHand(false)
+    }
+
     const onMove = (e: PointerEvent) => {
+      onHover(e)
       const start = from ?? rightFrom
       if (!start) return
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > SLOP_PX) {
@@ -340,8 +380,12 @@ export default function PickFallback({ onHandled, onRoom }: Props = {}) {
     el.addEventListener('pointerup', onUp)
     el.addEventListener('pointercancel', onCancel)
     el.addEventListener('contextmenu', onContext)
+    el.addEventListener('pointerleave', onLeave)
     return () => {
       stop()
+      if (hoverTimer !== null) clearTimeout(hoverTimer)
+      giveHand(false)
+      el.removeEventListener('pointerleave', onLeave)
       el.removeEventListener('pointerdown', onDown)
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp)

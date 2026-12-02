@@ -14,6 +14,7 @@ export const TAP_AGAIN_TAG = 'dio-tap-again'
 
 const MARKUP = `
   <div class="dio-fill dio-confirm dio-tap-again" data-step="1">
+    <div class="dio-tap-again-blur"></div>
     <div class="dio-tile"><div class="dio-text"><div class="dio-name"></div></div></div>
     <div class="dio-fill-lit" inert>
       <div class="dio-tile" data-active><div class="dio-text"><div class="dio-name"></div></div></div>
@@ -24,6 +25,7 @@ const MARKUP = `
 export class TapAgainElement extends HTMLElement {
   private lit: HTMLElement
   private glass: HTMLElement
+  private frost: HTMLElement
   private names: HTMLElement[]
   private stop: (() => void) | null = null
   private fades: Animation[] = []
@@ -36,6 +38,7 @@ export class TapAgainElement extends HTMLElement {
     root.innerHTML = MARKUP
     this.lit = root.querySelector('.dio-fill-lit')!
     this.glass = root.querySelector('.dio-fill > .dio-tile')!
+    this.frost = root.querySelector('.dio-tap-again-blur')!
     this.names = [...root.querySelectorAll<HTMLElement>('.dio-name')]
   }
 
@@ -65,7 +68,7 @@ export class TapAgainElement extends HTMLElement {
     if (stillMotion()) return
     const timing = { duration, easing, fill: 'forwards' as const }
     this.fades = [
-      ...[this.glass, this.lit].map(layer => layer.animate({ opacity }, timing)),
+      ...[this.frost, this.glass, this.lit].map(layer => layer.animate({ opacity }, timing)),
       this.animate({ transform }, timing),
     ]
     // Once in, nothing is left over the note's own look.
