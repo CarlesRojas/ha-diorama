@@ -9,7 +9,8 @@ import {
   OPENING_FADE_MS,
 } from '#/constants.ts'
 import { cn } from '#/lib/utils.ts'
-import { ROOM_CORNER_RADIUS_M, ROOM_GAP_M } from '#/theme.ts'
+import { surface, type SurfaceKind } from '#/materials/textures.ts'
+import { FLOOR_MATERIALS, ROOM_CORNER_RADIUS_M, ROOM_GAP_M } from '#/theme.ts'
 import Adaptive from '#/scene/Adaptive.tsx'
 import Bvh from '#/scene/bvh.tsx'
 import CameraRig, { type CameraHandle } from '#/scene/CameraRig.tsx'
@@ -32,7 +33,7 @@ import type { CardConfig, HomeAssistant } from '#/types.ts'
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { MathUtils, PCFShadowMap } from 'three'
-import { useCallback, useRef, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 export type { CameraHandle } from '#/scene/CameraRig.tsx'
 
@@ -125,6 +126,15 @@ export default function Scene({
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
   const [shown, setShown] = useState(false)
   const show = useCallback(() => setShown(true), [])
+  // The floors' patterns are asked for before the home is built, so the
+  // workers paint them while the page is busy with the furniture. Left to
+  // the floors themselves, they came well after everything else.
+  useLayoutEffect(() => {
+    for (const room of config.rooms ?? []) {
+      const material = room.floor && FLOOR_MATERIALS[room.floor.material]
+      if (material) surface(material.surface as SurfaceKind, room.floor?.intensity ?? 1)
+    }
+  }, [config.rooms])
 
   return (
     // In the card a finger that sets off up or down scrolls the dashboard

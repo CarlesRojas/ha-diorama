@@ -13,23 +13,41 @@ function hash2(x: number, y: number, seed: number) {
   return s - Math.floor(s)
 }
 
-// The lattice wraps, so a field built from it meets itself at the edge of the
-// tile. Without this every surface carried a seam where the tile repeated.
-function lattice(x: number, y: number, seed: number, px: number, py: number) {
-  return hash2(((x % px) + px) % px, ((y % py) + py) % py, seed)
+// The value at every point of a lattice, row by row. Each pixel of a pattern
+// reads four of them per octave, and working the sine out every time took
+// longer than all the rest of the pattern. The key takes sizes below 1024.
+const tables = new Map<number, Float64Array>()
+function latticeTable(seed: number, px: number, py: number) {
+  const key = (seed * 1024 + px) * 1024 + py
+  let table = tables.get(key)
+  if (!table) {
+    table = new Float64Array(px * py)
+    for (let y = 0; y < py; y++) for (let x = 0; x < px; x++) table[y * px + x] = hash2(x, y, seed)
+    tables.set(key, table)
+  }
+  return table
 }
 
+// `x` and `y` are never negative.
 function smoothNoise(x: number, y: number, seed: number, px: number, py: number) {
+  const table = latticeTable(seed, px, py)
   const x0 = Math.floor(x)
   const y0 = Math.floor(y)
   const fx = x - x0
   const fy = y - y0
   const sx = fx * fx * (3 - 2 * fx)
   const sy = fy * fy * (3 - 2 * fy)
-  const a = lattice(x0, y0, seed, px, py)
-  const b = lattice(x0 + 1, y0, seed, px, py)
-  const c = lattice(x0, y0 + 1, seed, px, py)
-  const d = lattice(x0 + 1, y0 + 1, seed, px, py)
+  // The lattice wraps, so a field built from it meets itself at the edge of
+  // the tile. Without this every surface carried a seam where the tile
+  // repeated.
+  const left = x0 % px
+  const right = (x0 + 1) % px
+  const top = (y0 % py) * px
+  const bottom = ((y0 + 1) % py) * px
+  const a = table[top + left]
+  const b = table[top + right]
+  const c = table[bottom + left]
+  const d = table[bottom + right]
   return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
 }
 

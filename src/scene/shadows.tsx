@@ -1,4 +1,5 @@
 import { beating } from '#/scene/live.ts'
+import { isOpening } from '#/scene/Opening.tsx'
 import { ahead, balance } from '#/scene/pad.ts'
 import { useWarm } from '#/scene/warm.ts'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -303,7 +304,8 @@ export default function Shadows() {
       return
     }
     since.current = 0
-    look.current()
+    // Not before the first frame, which has shaders of its own to wait for.
+    if (!isOpening(three.gl)) look.current()
     castAndReceive(three.scene)
   })
   return null
