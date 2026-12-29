@@ -9,6 +9,10 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- The 3D view opens sooner, most of all the first time a browser shows it.
+
 ## [1.12.2] - 2026-12-02
 
 ### Changed
