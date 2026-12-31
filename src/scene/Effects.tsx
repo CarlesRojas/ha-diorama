@@ -1,6 +1,6 @@
 import { flights } from '#/scene/flights.ts'
 import { due } from '#/scene/pace.ts'
-import { coarseOnly } from '#/scene/device.ts'
+import { lean } from '#/lib/devSettings.ts'
 import { EDITOR_SELECTED_COLOR } from '#/theme.ts'
 import { FOCUS_FADE_S } from '#/constants.ts'
 import { redrawShadows, showOnly } from '#/scene/focus.ts'
@@ -175,15 +175,19 @@ export default function Effects({ selected, focus = null, edgeFade = false }: Pr
     // Half float, so the scene keeps its range until it is tone mapped.
     const composer = new EffectComposer(gl, { frameBufferType: HalfFloatType })
     composer.addPass(new RenderPass(scene, camera))
-    // A phone or a tablet gets the occlusion at half resolution and with
-    // fewer samples.
-    const ao = new N8AOPostPass(scene, camera)
-    ao.setQualityMode(coarseOnly() ? 'Low' : 'Medium')
-    ao.configuration.halfRes = coarseOnly()
-    ao.configuration.aoRadius = AO_RADIUS_M
-    ao.configuration.distanceFalloff = AO_FALLOFF
-    ao.configuration.intensity = AO_INTENSITY
-    composer.addPass(ao)
+    // Performance mode, on a phone or tablet, leaves the occlusion out. The
+    // pass draws the whole scene twice more on every frame for what shows
+    // through glass, and on a slow chip walking the scene is what the frame
+    // is spent on. The smoothing of edges goes with it.
+    const lite = lean()
+    if (!lite) {
+      const ao = new N8AOPostPass(scene, camera)
+      ao.setQualityMode('Medium')
+      ao.configuration.aoRadius = AO_RADIUS_M
+      ao.configuration.distanceFalloff = AO_FALLOFF
+      ao.configuration.intensity = AO_INTENSITY
+      composer.addPass(ao)
+    }
     let outline: OutlineEffect | null = null
     if (outlined) {
       const blue = new Color(EDITOR_SELECTED_COLOR)
@@ -200,7 +204,7 @@ export default function Effects({ selected, focus = null, edgeFade = false }: Pr
     const last = new EffectPass(
       camera,
       ...(outline ? [outline] : []),
-      new SMAAEffect({ preset: SMAAPreset.HIGH }),
+      ...(lite ? [] : [new SMAAEffect({ preset: SMAAPreset.HIGH })]),
       new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
       ...(edgeFade ? [new EdgeFadeEffect()] : []),
     )
