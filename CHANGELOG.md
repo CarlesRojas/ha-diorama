@@ -9,6 +9,14 @@ moves that section under the new version and uses it as the release notes.
 
 ## [Unreleased]
 
+### Changed
+
+- On a phone or tablet in performance mode the 3D view turns far more smoothly on a slow device: the soft shading in corners and the smoothing of edges are left out there.
+
+### Fixed
+
+- Imported models loaded from a file are now drawn together like the built in pieces, so a home furnished with them no longer slows the 3D view down.
+
 ## [1.12.2] - 2026-12-02
 
 ### Changed

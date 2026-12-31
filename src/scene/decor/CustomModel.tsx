@@ -47,12 +47,26 @@ function embedded(kindId: string, model: ModelConfig): Drawn {
 // has just read it to import it, draws it in the same frame.
 const fetched = new Map<string, Promise<Shape>>()
 const ready = new Map<string, Drawn>()
+// How many fetched models have arrived, and who wants to know. The pieces
+// are merged once the scene is built, which is before a model that is
+// fetched has come, so the merge is done again when one has, see Merged.tsx.
+let arrived = 0
+const waiting = new Set<() => void>()
+export const modelsArrived = () => arrived
+export function onModelArrived(listener: () => void) {
+  waiting.add(listener)
+  return () => {
+    waiting.delete(listener)
+  }
+}
 export function fetchShape(url: string) {
   let found = fetched.get(url)
   if (!found) {
     found = fetchGltf(url).then(gltf => {
       const shape = shapeOf(gltf)
       ready.set(url, drawnOf(shape))
+      arrived++
+      waiting.forEach(listener => listener())
       return shape
     })
     // A file that failed can be tried again on the next load.

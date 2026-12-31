@@ -3,7 +3,8 @@ import { decorationKind } from '#/decoration/catalog.ts'
 import { showOnly } from '#/scene/focus.ts'
 import type { CardConfig } from '#/types.ts'
 import { useThree } from '@react-three/fiber'
-import { useEffect } from 'react'
+import { modelsArrived, onModelArrived } from '#/scene/decor/CustomModel.tsx'
+import { useEffect, useState } from 'react'
 import {
   BufferAttribute,
   BufferGeometry,
@@ -280,6 +281,21 @@ type Props = { config: CardConfig; keep?: ReadonlySet<string> }
 export default function Merged({ config, keep }: Props) {
   const scene = useThree(state => state.scene)
   const invalidate = useThree(state => state.invalidate)
+  // The models that are fetched arrive after the first merge, one by one,
+  // and their parts were left as a draw call each. Once none has come for a
+  // moment, the merge is done again with them in it.
+  const [models, setModels] = useState(modelsArrived)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const off = onModelArrived(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setModels(modelsArrived()), 600)
+    })
+    return () => {
+      clearTimeout(timer)
+      off()
+    }
+  }, [])
   // Runs after every model has built and placed its parts, and again from
   // scratch when the plan changes.
   useEffect(() => {
@@ -300,6 +316,6 @@ export default function Merged({ config, keep }: Props) {
       for (const material of materials) material.dispose()
       invalidate()
     }
-  }, [scene, config, keep, invalidate])
+  }, [scene, config, keep, invalidate, models])
   return null
 }
